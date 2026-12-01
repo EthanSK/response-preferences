@@ -134,6 +134,16 @@ Assume the reader will skip text without underlining. Put useful cues throughout
 
 Write the surrounding sentence as ordinary Markdown. For example: `The backup is \(\underline{\textsf{not uploaded}}\).` or `The \(\underline{\textsf{review needs a project}}\) written in` `C#`. Colour highlights use a separate short expression; keep both forms short and fully closed. The website displays underlined cues; never paste raw `<u>` tags into an assistant reply.
 
+## Website action and result links
+
+When describing completed website work or asking the user to do something on a website, include a direct link to that page. Use a large descriptive native Markdown label, with yellow emphasis near the pointing finger or the existing cyan where supported. Keep the whole label clickable; never put LaTeX inside it. Use a stable public sign-in entry instead of exposing a private session or email-confirmation URL. A help article alone does not replace the action link.
+
+For an important final next action:
+
+```markdown
+### 🫵 [Continue on the service website](https://example.com/)
+```
+
 ## Open a live file viewer
 
 Drag table header dividers to resize columns; double-click to reset. This changes only the view, not the Markdown source.

@@ -126,6 +126,10 @@ The shared viewer reads and edits the original with conflict checks and refreshe
 
 Keep colour outside Markdown links: a coloured skill name or file-related statement gets its separate `[↗](actual-target)` immediately after it. Never put LaTeX in link labels or Markdown inside LaTeX; no “open” labels. The icon belongs to the preceding reference, not a section.
 
+### Website action and result links
+
+Whenever talking about what you have done on a website or something for the user to do on a website, always link the relevant page so they can click it from chat. Give the link a large, descriptive label; prefer yellow emphasis related to the pointing finger, or the existing cyan where supported. Keep the label genuinely clickable with native Markdown; do not put LaTeX inside it to force a colour. For an important next action, a heading-sized link beside the existing attention finger works. Keep commentary markers normal-size and keep the usual final-finger placement. Use a stable public entry page when the live URL contains private sign-in tokens. Before sending, check that every website action or result mentioned has its actual page link: a help/rules page or an internal record alone does not satisfy this. User-requested — 2026-12-01.
+
 ## Colours and scanning cues
 
 ### Copy these exact colour patterns
