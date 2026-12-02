@@ -193,6 +193,8 @@ Markdown angle-wrapped link destinations still reject unescaped internal `<` and
 
 User correction — 2026-10-30: demo-only source jumps had accumulated after every rainbow reminder, with duplicate links and attention fingers beside older opening answers. Keep the normal answer arrow; put attention fingers with closing takeaways or next actions and actual context viewers in named body links. Compare the entire gallery, including older walkthroughs, with recent real replies. The website tests now check that questions carry no navigation links, answer rows have only their answer marker, and fingers close the main content. These checks cover the demonstrated structure, not model obedience.
 
+Self-improved — 2026-12-02: a closing website-action heading needs the existing `.sec[data-kind="other"]` wrapper; the gallery placement check finds its enclosing `p` or `.sec`. A bare heading failed the unchanged “takeaway summaries and user actions close the main content” test in [run 46735035957](https://github.com/EthanSK/response-preferences/actions/runs/46735035957), fixed by [0c2580e3](https://github.com/EthanSK/response-preferences/commit/0c2580e3e819ca21827e33da97108cee889adb2e). The pre-push build had passed because `npm run build` only generates assets; this package's complete local target is `npm run check`, which also runs the Node gallery/viewer checks and Python helpers. Keep that existing assertion; a successful build alone does not cover the example's structure.
+
 
 ## Preserve operational clauses when moving dated rule notes
 
