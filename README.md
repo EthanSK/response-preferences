@@ -223,7 +223,7 @@ npm run check
 
 `src/` holds the editor, styles and HTML shell. `npm run build` produces the self-contained `assets/viewer.html` template. Tests cover source preservation, Markdown line mapping, active-content rejection, generator boundaries, and editor interaction/state.
 
-The simple public site is in `docs/`, served by GitHub Pages from `main:/docs`. Rebuild public demos with `python3 scripts/build-demos.py` after changing the skill or viewer. Public examples are synthetic; never add actual conversations, clipboard images, home-directory paths or generated private viewers to this repo.
+The simple public site is in `docs/`, served by GitHub Pages from `main:/docs`. Rebuild public demos with `python3 scripts/build-demos.py` after changing the skill or viewer. The link-preview image `docs/social-card.png` is rendered from `docs/social-card.svg`; after editing the SVG, run `node scripts/render-social-card.mjs`, which needs a local Chrome or Playwright's headless Chromium. Public examples are synthetic; never add actual conversations, clipboard images, home-directory paths or generated private viewers to this repo.
 
 Before sending a viewer link, compare its literal URL with the helper output and reject unfinished placeholder destinations.
 

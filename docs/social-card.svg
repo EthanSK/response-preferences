@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <!--
+    Link-preview image source. docs/social-card.png is rendered from this file and named by
+    the og:image tag in docs/index.html. After editing, run: node scripts/render-social-card.mjs
+
+    The card is written in the reply format it describes: the reader's question in rainbow
+    colours, then the answer arrow and the opening answer. The quote bar bends into the same
+    hooked arrow as docs/mark.svg, so the brand mark is what connects question and answer.
+    Question colours are scripts/rainbow-quote.py word_colour(2718) to word_colour(2726): a real
+    position on the shared colour route, chosen because it sweeps blue to orange in nine words.
+    The question and answer reuse the website's opening example. — Claude Opus 5.5
+  -->
+  <title id="title">Response Preferences</title>
+  <desc id="description">A question in rainbow colours, “What does this skill actually do to your replies?”, with an arrow leading to the answer: Response Preferences makes replies easier to skim. The important points are underlined, and emojis help you spot answers, results and anything that needs you.</desc>
+  <defs>
+    <linearGradient id="route" gradientUnits="userSpaceOnUse" x1="100" y1="92" x2="190" y2="254">
+      <stop offset="0" stop-color="#7085fa"/>
+      <stop offset="0.125" stop-color="#8f70fa"/>
+      <stop offset="0.25" stop-color="#c270fa"/>
+      <stop offset="0.375" stop-color="#f670fa"/>
+      <stop offset="0.5" stop-color="#fa70cb"/>
+      <stop offset="0.625" stop-color="#fa7098"/>
+      <stop offset="0.75" stop-color="#fa7c70"/>
+      <stop offset="0.875" stop-color="#faa270"/>
+      <stop offset="1" stop-color="#fac870"/>
+    </linearGradient>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif}
+      .serif{font-family:Georgia,'Times New Roman',serif}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .cue{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+    </style>
+  </defs>
+
+  <rect width="1200" height="630" fill="#101010"/>
+
+  <!-- Quote bar, continuing into the ⮑ answer arrow. -->
+  <path d="M100 92V188Q100 236 148 236H188M165 213L188 236L165 259" fill="none" stroke="url(#route)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text class="sans" x="134" y="119" font-size="38"><tspan fill="#7085fa">What</tspan> <tspan fill="#8f70fa">does</tspan> <tspan fill="#c270fa">this</tspan> <tspan fill="#f670fa">skill</tspan> <tspan fill="#fa70cb">actually</tspan> <tspan fill="#fa7098">do</tspan> <tspan fill="#fa7c70">to</tspan> <tspan fill="#faa270">your</tspan> <tspan fill="#fac870">replies?</tspan></text>
+
+  <text class="serif" x="216" y="268" font-size="94" fill="#f4f4f5">Response Preferences</text>
+  <text class="sans" x="219" y="338" font-size="44" fill="#67e8f9">makes replies <tspan class="cue">easier to skim</tspan>.</text>
+
+  <text class="sans" font-size="28" fill="#c8c8c8">
+    <tspan x="219" y="420">The <tspan class="cue">important points are underlined</tspan>, and emojis help you spot</tspan>
+    <tspan x="219" y="463">answers ⮑, results ✅ and anything that needs you 🫵.</tspan>
+  </text>
+
+  <path d="M100 530H1100" stroke="#262626" stroke-width="1"/>
+  <text class="mono" x="100" y="574" font-size="19" fill="#8e8e8e">Codex skill · local Markdown/code editor</text>
+  <text class="mono" x="1100" y="574" font-size="19" fill="#8e8e8e" text-anchor="end">ethansk.github.io/response-preferences</text>
+</svg>
