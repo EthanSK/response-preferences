@@ -136,10 +136,11 @@ class Handler(BaseHTTPRequestHandler):
             raise PermissionError('Invalid viewer request.')
         return parsed.path, query, key
 
-    def document(self, key, prompt=False):
+    def document(self, key, prompt=False, registered_files=None):
         if prompt:
             return {'links': {}}, agent_flow_prompt.archive_path(key)
-        doc = registry(self.server.state).get(key)
+        files = registry(self.server.state) if registered_files is None else registered_files
+        doc = files.get(key)
         if not doc: raise PermissionError('File access is not registered.')
         path = Path(doc['path'])
         # Registration pins the resolved path; do not follow a later symlink swap.
@@ -159,14 +160,17 @@ class Handler(BaseHTTPRequestHandler):
                 page = page.replace("connect-src 'none'", "connect-src 'self'").replace('img-src data:', "img-src data: 'self'")
                 return self.send(200, page.encode(), 'text/html; charset=utf-8')
             is_prompt = 'prompt' in query
-            doc, path = self.document(key, is_prompt)
+            # Resolve a document and all its links from one snapshot: reparsing the
+            # shared index per link delayed large skills. Found and fixed by GPT-6.1 Sol.
+            registered_files = {} if is_prompt else registry(self.server.state)
+            doc, path = self.document(key, is_prompt, registered_files)
             if route == '/api/document':
                 raw, text = read_text(path)
                 tag = revision(raw)
                 if self.headers.get('If-None-Match') == '"' + tag + '"': return self.send(304)
                 images, links = {}, {}
                 for href, linked_key in doc['links'].items():
-                    linked = registry(self.server.state).get(linked_key)
+                    linked = registered_files.get(linked_key)
                     if not linked: continue
                     suffix = Path(linked['path']).suffix.lower()
                     if suffix in export.MIMES:

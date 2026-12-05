@@ -213,3 +213,7 @@ The first procedural prototype used 144 destination ticks. In a fixed sample of 
 ## Recognize reply LaTeX before Markdown escape parsing
 
 A live original-reply preview showed five literal underline commands even though the saved reply had ten valid math spans. Markdown-it handled the backslash delimiters as Markdown escapes, and the existing KaTeX validator only checked authoring syntax. The preview now recognizes explicit math before the escape rule, shares the validator’s KaTeX renderer, embeds WOFF2 fonts, and preserves code, prices, and the saved original. The same original rendered all ten spans in the installed viewer on Chrome. This does not establish how Codex renders its chat transcript.
+
+## Resolve a live document's references from one registry snapshot
+
+Self-improved — 2026-12-05: a document with 24 references caused 25 complete registry reads. As the shared file index grows, that repeated JSON parsing delays document loading and competes with other viewer tabs. Resolve the document and its registered references from one fresh snapshot per GET request; keep save revision checks and file/symlink validation intact. The regression test verifies all 24 links resolve while the registry is read once. A faster HTTP response still requires a rendered-browser check before a failed link is handed back.

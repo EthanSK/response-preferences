@@ -133,5 +133,21 @@ class LiveViewerTests(unittest.TestCase):
         self.file.unlink()
         self.assertEqual(self.request()[0], 400)
 
+    def test_document_resolves_all_links_from_one_registry_snapshot(self):
+        # A skill can have dozens of references while the shared registry has thousands of files.
+        # Guard against reparsing that whole registry for every link. GPT-6.1 Sol.
+        linked_files = [self.root / ('reference-%d.md' % index) for index in range(24)]
+        for index, linked_file in enumerate(linked_files):
+            linked_file.write_text('# Reference %d\n' % index)
+        self.file.write_text('\n'.join('[Reference](%s)' % path.name for path in linked_files))
+        live.register(self.file, self.state)
+        with patch.object(live, 'registry', wraps=live.registry) as reads:
+            status, body = self.request()
+        self.assertEqual(status, 200)
+        links = json.loads(body)['links']
+        self.assertEqual(set(links), {path.name for path in linked_files})
+        self.assertEqual(len(set(links.values())), len(linked_files))
+        self.assertEqual(reads.call_count, 1)
+
 
 if __name__ == '__main__': unittest.main()
