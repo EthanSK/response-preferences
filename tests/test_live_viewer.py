@@ -1,3 +1,5 @@
+# Check registered-file access, live reads and safe saves against a temporary HTTP server.
+# Run with python3 tests/test_live_viewer.py. Header written by GPT-6.1 Sol.
 import importlib.util
 import json
 from pathlib import Path
