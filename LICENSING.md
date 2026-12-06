@@ -43,6 +43,10 @@ release artifacts, or downloads already distributed are not retroactively
 relicensed. These terms apply only to the extent a recipient does not already
 have independent permission for the same material.
 
+The previously distributed MIT notice is preserved verbatim in
+[LICENSES/prior-project-license.txt](LICENSES/prior-project-license.txt)
+for the material covered by that earlier grant.
+
 ## Contributions and releases
 
 Keep LICENSE and this scope document with distributed covered source and include

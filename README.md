@@ -6,6 +6,8 @@ A personal Codex skill for **how replies are written**. Fixed emoji meanings, co
 
 The full response preferences apply equally to main chats, side chats and voice-derived chats, including brief explanations. Every reply receives the same formatting check; read-only conversations use non-mutating helpers. A reported formatting slip triggers a check of the actual previous reply and the first corrected reply, including brief follow-ups.
 
+Final replies carry forward answers given in progress updates unless the user already acknowledged them or withdrew the question. The final answer stays understandable when progress updates are collapsed. Replies delivered to a phone use ordinary Markdown, keeping question context and clickable links while avoiding unsupported LaTeX formatting.
+
 **[Try the website](https://ethansk.github.io/response-preferences/)** · **[Try the editor](https://ethansk.github.io/response-preferences/viewer.html)** · **[Read the skill](SKILL.md)**
 
 Created from Ethan's preferences, shared so you can use or adapt them. The website presents the examples inside a smaller Codex-style window on a macOS desktop: a task sidebar, compact title bar, centered conversation, source/details panel and bottom composer. It is an independent, interactive demonstration—not the Codex app—and does not run an AI.
