@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import hashlib
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
@@ -17,6 +18,7 @@ import tempfile
 import threading
 import time
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
+from urllib.error import URLError
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,10 +56,10 @@ def atomic_json(path, data):
 
 
 @contextmanager
-def state_lock(state):
+def state_lock(state, lock_name='registry.lock'):
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     # Registration is CLI-only. No web endpoint can grant access to another path.
-    with (state / 'registry.lock').open('a') as lock:
+    with (state / lock_name).open('a') as lock:
         import fcntl
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield
@@ -174,7 +176,9 @@ class Handler(BaseHTTPRequestHandler):
                     if not linked: continue
                     suffix = Path(linked['path']).suffix.lower()
                     if suffix in export.MIMES:
-                        images[href] = '/api/resource?' + urlencode({'doc': linked_key})
+                        # Evidence pictures can be embedded or opened through a normal Markdown link.
+                        # Found and fixed by GPT-6.1 Sol.
+                        images[href] = links[href] = '/api/resource?' + urlencode({'doc': linked_key})
                     else:
                         fragment = urlparse(href).fragment
                         links[href] = '/index.html?' + urlencode({'doc': linked_key}) + ('#' + fragment if fragment else '')
@@ -244,45 +248,59 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, UnicodeError, ValueError, KeyError, TypeError) as error: self.send(400, {'error': str(error)})
 
 
-def health():
+def health(timeout=1):
     try:
-        with urlopen('http://127.0.0.1:%d/health' % PORT, timeout=1) as response:
+        with urlopen('http://127.0.0.1:%d/health' % PORT, timeout=timeout) as response:
             return json.load(response)
-    except OSError: return None
+    except URLError as error:
+        if isinstance(error.reason, ConnectionRefusedError): return None
+        raise
+    except ConnectionRefusedError: return None
 
 
 def ensure_server():
-    expected = revision(Path(__file__).read_bytes())
-    running = health()
-    if running:
-        if running.get('service') != LABEL or running.get('root') != str(ROOT):
-            raise RuntimeError('Viewer port is owned by another service.')
-        if running.get('revision') == expected: return
-    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
-    interpreter = sys.executable
-    # A user LaunchAgent has no interactive shell/pyenv setup. Prefer a stable
-    # Homebrew entrypoint only when it is this exact tested interpreter.
-    for candidate in ('/opt/homebrew/bin/python3', '/usr/local/bin/python3'):
-        if Path(candidate).exists() and os.path.samefile(candidate, sys.executable):
-            interpreter = candidate; break
-    command = [interpreter, str(Path(__file__).resolve()), '--serve']
-    if sys.platform == 'darwin':
-        folder = Path.home() / 'Library/LaunchAgents'; folder.mkdir(exist_ok=True)
-        plist = folder / (LABEL + '.plist')
-        config = {'Label': LABEL, 'ProgramArguments': command, 'RunAtLoad': True, 'KeepAlive': True, 'ProcessType': 'Background', 'EnvironmentVariables': {'CODEX_HOME': str(STATE.parent.parent)}, 'StandardOutPath': '/dev/null', 'StandardErrorPath': '/dev/null'}
-        plist.write_bytes(plistlib.dumps(config))
-        domain = 'gui/' + str(os.getuid())
-        probe = subprocess.run(['launchctl', 'print', domain + '/' + LABEL], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if probe.returncode: subprocess.run(['launchctl', 'bootstrap', domain, str(plist)], check=True, stdout=subprocess.DEVNULL)
-        else: subprocess.run(['launchctl', 'kickstart', '-k', domain + '/' + LABEL], check=True, stdout=subprocess.DEVNULL)
-    else:
-        if running: raise RuntimeError('Restart the existing viewer service after updating it.')
-        subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    for _ in range(50):
-        running = health()
-        if running and running.get('service') == LABEL and running.get('revision') == expected: return
-        time.sleep(.1)
-    raise RuntimeError('Live viewer did not start.')
+    # A slow response is not proof of a dead service. Serialize startup so concurrent
+    # links cannot kill each other's server. Found by GPT-6.1 Sol and Claude Opus 5.5;
+    # fixed by GPT-6.1 Sol after the Opus timing consultation.
+    with state_lock(STATE, 'server.lock'):
+        expected = revision(Path(__file__).read_bytes())
+        try:
+            running = health()
+        except (OSError, ValueError, HTTPException):
+            try: running = health(timeout=5)
+            except (OSError, ValueError, HTTPException) as error:
+                raise RuntimeError('Could not check the viewer. The existing service was left running.') from error
+        if running:
+            if running.get('service') != LABEL or running.get('root') != str(ROOT):
+                raise RuntimeError('Viewer port is owned by another service.')
+            if running.get('revision') == expected: return
+        interpreter = sys.executable
+        # A user LaunchAgent has no interactive shell/pyenv setup. Prefer a stable
+        # Homebrew entrypoint only when it is this exact tested interpreter.
+        for candidate in ('/opt/homebrew/bin/python3', '/usr/local/bin/python3'):
+            if Path(candidate).exists() and os.path.samefile(candidate, sys.executable):
+                interpreter = candidate; break
+        command = [interpreter, str(Path(__file__).resolve()), '--serve']
+        if sys.platform == 'darwin':
+            folder = Path.home() / 'Library/LaunchAgents'; folder.mkdir(exist_ok=True)
+            plist = folder / (LABEL + '.plist')
+            config = {'Label': LABEL, 'ProgramArguments': command, 'RunAtLoad': True, 'KeepAlive': True, 'ProcessType': 'Background', 'EnvironmentVariables': {'CODEX_HOME': str(STATE.parent.parent)}, 'StandardOutPath': '/dev/null', 'StandardErrorPath': '/dev/null'}
+            plist.write_bytes(plistlib.dumps(config))
+            domain = 'gui/' + str(os.getuid())
+            probe = subprocess.run(['launchctl', 'print', domain + '/' + LABEL], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if probe.returncode: subprocess.run(['launchctl', 'bootstrap', domain, str(plist)], check=True, stdout=subprocess.DEVNULL)
+            else: subprocess.run(['launchctl', 'kickstart', '-k', domain + '/' + LABEL], check=True, stdout=subprocess.DEVNULL)
+        else:
+            if running: raise RuntimeError('Restart the existing viewer service after updating it.')
+            subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            try: running = health(timeout=min(3, max(.1, deadline - time.monotonic())))
+            except (OSError, ValueError, HTTPException): running = None
+            if running and running.get('service') == LABEL and running.get('root') == str(ROOT) and running.get('revision') == expected: return
+            remaining = deadline - time.monotonic()
+            if remaining > 0: time.sleep(min(.1, remaining))
+        raise RuntimeError('Live viewer did not start.')
 
 
 def open_viewer(source, line=None, end_line=None):

@@ -58,6 +58,16 @@ test('live resources require explicit registration and never enable arbitrary re
   assert.equal(snapshot.querySelectorAll('img').length,0);
 });
 
+test('picture evidence links open only registered loopback resources in live previews',()=>{
+  const resource='/api/resource?doc='+'b'.repeat(43);
+  const source='[Evidence](evidence.png)\n\n[Unregistered](other.png)';
+  const live=new JSDOM(renderMarkdown(source,{live:true,links:{'evidence.png':resource}})).window.document;
+  assert.equal(live.querySelector('a').getAttribute('href'),resource);
+  assert.equal(live.querySelectorAll('a')[1].getAttribute('data-unavailable'),'true');
+  const snapshot=new JSDOM(renderMarkdown(source,{links:{'evidence.png':resource}})).window.document;
+  assert.equal(snapshot.querySelector('a').getAttribute('href'),'#');
+});
+
 test('skill metadata starts expanded without shifting document source lines',()=>{
   const doc=new JSDOM(renderMarkdown('---\nname: example\ndescription: A skill\n---\n\n# Example\n')).window.document;
   assert.equal(doc.querySelector('details summary').textContent,'Skill metadata');

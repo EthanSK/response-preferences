@@ -10,6 +10,7 @@
   --accent:#606acc;--link:#949bd6;--accent-soft:rgba(96,106,204,.18);--accent-strong:rgba(96,106,204,.4);--selection:rgba(96,106,204,.28);
   --code:#17181d;--code-text:#e6e9ef;--active-line:rgba(255,255,255,.035);
   --target:rgba(233,183,84,.13);--target-rail:#e9b754;--warn:#e6b45a;
+  --row-stripe:rgba(255,255,255,.035);--row-hover:rgba(255,255,255,.045);
   --syn-keyword:#8c97ff;--syn-string:#7ad9c0;--syn-number:#f5c56a;--syn-comment:#636b7b;--syn-function:#c2a1ff;--syn-type:#73b7ff;--syn-invalid:#ff7e78;
   --ui:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
@@ -24,6 +25,7 @@
   --accent:#0169cc;--link:#0169cc;--accent-soft:rgba(1,105,204,.14);--accent-strong:rgba(1,105,204,.3);--selection:rgba(1,105,204,.22);
   --code:#f6f6f8;--code-text:#1e1e24;--active-line:rgba(0,0,0,.035);
   --target:rgba(214,151,32,.15);--target-rail:#b8860b;--warn:#8a5a00;
+  --row-stripe:rgba(0,0,0,.035);--row-hover:rgba(0,0,0,.05);
   --syn-keyword:#7a3fc9;--syn-string:#2b7a4b;--syn-number:#a15a19;--syn-comment:#6b6d7e;--syn-function:#2a67c2;--syn-type:#2a67c2;--syn-invalid:#c0392b;
 }
 
@@ -181,6 +183,20 @@ header button svg{width:15px;height:15px;flex:none}
 #preview .table-scroll table{display:table;margin:0;width:100%;border-collapse:collapse;font-size:.93em;line-height:1.45}
 #preview th,#preview td{padding:5px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
 #preview th{background:var(--chrome);font-weight:600}
+/* Quiet zebra and hover rows help the eye follow a wide row across columns.
+   :not(.selected) keeps the yellow source-target highlight on top. — Claude Opus 5.5 */
+#preview tbody tr:nth-child(even):not(.selected){background:var(--row-stripe)}
+#preview tbody tr:not(.selected):hover{background:var(--row-hover)}
+/* Reply colours from explicit LaTeX (\color, \textcolor) are tuned for dark surfaces and
+   KaTeX writes them as inline styles. Light mode swaps only this reply palette for darker
+   equivalents that keep WCAG AA contrast on the page, header, striped, hovered and
+   selected rows; any other authored colour is left unchanged. Anchoring on "color:" at the
+   start or after ";" avoids matching background-color/border-color from \colorbox. — Claude Opus 5.5 */
+:root[data-theme=light] #preview .katex-html :is([style^="color:#67e8f9" i],[style*=";color:#67e8f9" i]){color:#0e7490!important}
+:root[data-theme=light] #preview .katex-html :is([style^="color:#22c55e" i],[style*=";color:#22c55e" i]){color:#157a3a!important}
+:root[data-theme=light] #preview .katex-html :is([style^="color:#fb923c" i],[style*=";color:#fb923c" i]){color:#c2410c!important}
+:root[data-theme=light] #preview .katex-html :is([style^="color:#ef4444" i],[style*=";color:#ef4444" i]){color:#b91c1c!important}
+:root[data-theme=light] #preview .katex-html :is([style^="color:magenta" i],[style*=";color:magenta" i],[style^="color:#ff00ff" i],[style*=";color:#ff00ff" i]){color:#a21caf!important}
 #preview hr{margin:1.4em 0;border:0;border-top:1px solid var(--line)}
 #preview details{overflow:hidden;border:1px solid var(--line);border-radius:7px;background:var(--chrome)}
 #preview summary{display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);list-style:none;cursor:pointer}

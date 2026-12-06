@@ -55,6 +55,7 @@ export function renderMarkdown(source, {images = {}, links = {}, live = false} =
     const resolved = Object.hasOwn(links, href) ? links[href] : href;
     if (/^(https?:|mailto:|#)/i.test(resolved || '')) t.attrSet('href', resolved);
     else if (live && Object.hasOwn(links, href) && /^\/index\.html\?doc=[A-Za-z0-9_-]{43}(?:#[\w-]+)?$/.test(resolved)) t.attrSet('href', resolved);
+    else if (live && Object.hasOwn(links, href) && /^\/api\/resource\?doc=[A-Za-z0-9_-]{43}$/.test(resolved)) t.attrSet('href', resolved);
     else if (/^file:/i.test(resolved || '') && Object.hasOwn(links, href)) t.attrSet('href', resolved);
     else {t.attrSet('href', '#');t.attrSet('data-unavailable', 'true');}
     t.attrSet('rel', 'noopener noreferrer');

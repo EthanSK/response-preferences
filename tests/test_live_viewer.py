@@ -7,7 +7,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,6 +17,44 @@ spec.loader.exec_module(live)
 
 
 class LiveViewerTests(unittest.TestCase):
+    def matching_health(self):
+        return {'service': live.LABEL, 'root': str(live.ROOT),
+                'revision': live.revision(Path(live.__file__).read_bytes())}
+
+    def test_slow_healthy_service_is_rechecked_without_restart(self):
+        with patch.object(live, 'STATE', self.state), \
+             patch.object(live, 'health', side_effect=[TimeoutError(), self.matching_health()]) as health, \
+             patch.object(live.subprocess, 'run') as run, patch.object(live.subprocess, 'Popen') as popen:
+            live.ensure_server()
+        self.assertEqual(health.call_args_list[1].kwargs, {'timeout': 5})
+        run.assert_not_called(); popen.assert_not_called()
+
+    def test_repeated_health_timeouts_leave_the_existing_service_untouched(self):
+        with patch.object(live, 'STATE', self.state), patch.object(live, 'health', side_effect=TimeoutError()), \
+             patch.object(live.subprocess, 'run') as run, patch.object(live.subprocess, 'Popen') as popen:
+            with self.assertRaisesRegex(RuntimeError, 'left running'): live.ensure_server()
+        run.assert_not_called(); popen.assert_not_called()
+
+    def test_health_distinguishes_refused_connections_from_slow_responses(self):
+        with patch.object(live, 'urlopen', side_effect=URLError(ConnectionRefusedError())):
+            self.assertIsNone(live.health())
+        with patch.object(live, 'urlopen', side_effect=URLError(TimeoutError())):
+            with self.assertRaises(URLError): live.health()
+
+    def test_cold_start_can_take_more_than_five_seconds_without_a_false_failure(self):
+        clock = [0.0]
+        def health(**_):
+            return self.matching_health() if clock[0] >= 8 else None
+        def advance(seconds): clock[0] += seconds
+        with patch.object(live, 'STATE', self.state), patch.object(live.sys, 'platform', 'linux'), \
+             patch.object(live, 'health', side_effect=health), \
+             patch.object(live.time, 'monotonic', side_effect=lambda: clock[0]), \
+             patch.object(live.time, 'sleep', side_effect=advance), patch.object(live.subprocess, 'Popen') as popen:
+            live.ensure_server()
+        self.assertGreaterEqual(clock[0], 8)
+        self.assertLess(clock[0], 20)
+        popen.assert_called_once()
+
     def test_range_links_use_the_same_registered_source_and_reject_invalid_bounds(self):
         self.file.write_text('one\ntwo\nthree\n')
         with patch.object(live, 'ensure_server'), patch.object(live, 'register', return_value=self.key):
@@ -150,6 +188,19 @@ class LiveViewerTests(unittest.TestCase):
         self.assertEqual(set(links), {path.name for path in linked_files})
         self.assertEqual(len(set(links.values())), len(linked_files))
         self.assertEqual(reads.call_count, 1)
+
+    def test_registered_picture_supports_both_embedding_and_evidence_links(self):
+        image = self.root / 'evidence.png'
+        image.write_bytes(b'\x89PNG\r\n\x1a\nregistered picture')
+        self.file.write_text('[Evidence](evidence.png)\n\n![Preview](evidence.png)\n')
+        live.register(self.file, self.state)
+        status, body = self.request()
+        self.assertEqual(status, 200)
+        document = json.loads(body)
+        resource = document['images']['evidence.png']
+        self.assertEqual(document['links']['evidence.png'], resource)
+        self.assertEqual(self.request(resource), (200, image.read_bytes()))
+        self.assertEqual(self.request('/api/resource?doc=unknown')[0], 403)
 
 
 if __name__ == '__main__': unittest.main()

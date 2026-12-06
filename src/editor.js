@@ -76,6 +76,7 @@ let live = data.live ? viewerQuery.get(isPromptLink ? 'prompt' : 'doc') : null;
 let promptTimeline = null;
 const liveQuery = () => new URLSearchParams({[isPromptLink ? 'prompt' : 'doc']: live}).toString();
 let liveRevision = null, externalChange = false, polling = false;
+let liveReadError = null;
 let images = data.images || {}, links = data.links || {}, currentMode = /\.(md|markdown)$/i.test(name) ? 'preview' : 'edit';
 let targetLine = Number(data.line) || 1, targetEndLine = Number(data.endLine || data.line) || 1, renderTimer, sourceEol = data.source.includes('\r\n') ? '\r\n' : '\n', sourceBom = data.source.startsWith('\ufeff');
 const lineHashPattern=/^#L(\d+)(?:-L(\d+))?$/;
@@ -186,13 +187,21 @@ async function saveFile() {
   } catch(error) {say('Failed to save. '+error.message);}
   finally {busy=false;updateDirty();}
 }
+// Restore the previous status after a transient read failure, including a successful 304.
+// Preserve a newer user-action message. Found and fixed by GPT-6.1 Sol.
+function clearLiveReadError() {
+  if (!liveReadError) return;
+  if ($('status').textContent === liveReadError.message) say(liveReadError.previous);
+  liveReadError = null;
+}
 async function refreshLive(force=false) {
   if(!live || polling || busy)return;
   polling=true;
   try {
     const response=await fetch('/api/document?'+liveQuery(),{headers:!force && liveRevision?{'If-None-Match':'"'+liveRevision+'"'}:{},cache:'no-store'});
-    if(response.status===304)return;
+    if(response.status===304){clearLiveReadError();return;}
     const next=await response.json();if(!response.ok)throw Error(next.error || 'Could not open this file.');
+    clearLiveReadError();
     if(busy)return;
     if(isDirty() && !force) {
       externalChange=true;say('This file changed somewhere else. Download your edits, then reload the file.');return;
@@ -211,7 +220,11 @@ async function refreshLive(force=false) {
     if(first && next.appearance)installAppearance(document.documentElement,$('theme'),next.appearance);
     if(first)currentMode=/\.(md|markdown)$/i.test(name)?'preview':'edit';
     setMode(currentMode);updateDirty();if(!hasTarget)say('File opened');
-  } catch(error) {say('Could not read the original file. '+error.message);}
+  } catch(error) {
+    liveReadError ||= {previous:$('status').textContent};
+    liveReadError.message='Could not read the original file. '+error.message;
+    say(liveReadError.message);
+  }
   finally {polling=false;}
 }
 function downloadFile() {

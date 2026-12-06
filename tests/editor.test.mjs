@@ -143,6 +143,38 @@ test('live source refreshes clean views and preserves unsaved edits on conflicts
   }finally{dom.window.close();}
 });
 
+test('a recovered unchanged live read clears its error without replacing a newer action status',async()=>{
+  let mode='initial';
+  const {dom,errors}=boot({source:'',live:true},window=>{
+    window.history.replaceState(null,'','?doc=registered');
+    window.fetch=async()=>{
+      if(mode==='offline')throw TypeError('Failed to fetch');
+      if(mode==='unchanged')return {status:304};
+      return {ok:true,status:200,json:async()=>({source:'# Report\n\nDetails\n',name:'report.md',path:'/canonical/report.md',revision:'one',images:{},links:{}})};
+    };
+  });
+  const refresh=async next=>{
+    mode=next;dom.window.dispatchEvent(new dom.window.Event('focus'));
+    await new Promise(resolve=>setTimeout(resolve,100));
+  };
+  try{
+    await new Promise(resolve=>setTimeout(resolve,100));const d=dom.window.document;
+    assert.equal(d.querySelector('#status').textContent,'File opened');
+    await refresh('offline');
+    assert.match(d.querySelector('#status').textContent,/Could not read the original file/);
+    await refresh('unchanged');
+    assert.equal(d.querySelector('#status').textContent,'File opened');
+    await refresh('offline');
+    d.querySelector('#line').value='3';
+    d.querySelector('#jump-form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
+    const actionStatus=d.querySelector('#status').textContent;
+    assert.doesNotMatch(actionStatus,/Could not read/);
+    await refresh('unchanged');
+    assert.equal(d.querySelector('#status').textContent,actionStatus);
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
 test('bundled editor boots, changes views, jumps to line and opens search without a browser',async()=>{
   const {dom,errors}=boot({name:'example.md',source:'# Heading\n\n- first\n- second\n',line:4,images:{},links:{}});
   try {

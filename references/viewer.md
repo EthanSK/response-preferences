@@ -21,9 +21,13 @@ The original Markdown/code file is the sole editable document. Clean views check
 
 Preview/Edit/Split, syntax colours, line jumps, search/replace, undo, table resizing and saved Codex appearance reuse existing components. Markdown Preview renders the explicit LaTeX delimiters `\(...\)`, `\[...\]` and `$$...$$` with bundled KaTeX and offline fonts. Edit and Download preserve the source syntax, and LaTeX inside code remains literal. Local referenced text/image files present during registration receive scoped links; new references need another helper invocation. This does not recursively grant a document tree.
 
+For a report that should be understandable at a glance, use short coloured status words plus ordinary text labels, a compact scan table and linked details for long filenames/evidence. KaTeX already supports the colour and underline patterns from the skill. The viewer keeps the standard status palette readable in light mode and uses quiet alternating table rows to help follow a row; it does not invent statuses or colour a report automatically. Check both desktop and narrow layouts. Registered local raster pictures can also be opened from ordinary evidence links, as well as embedded previews; unregistered files remain unavailable.
+
 ## Local file service
 
 `scripts/live-viewer.py` provides the shared app and read/save API at `127.0.0.1:59343`. Python 3.9+ on macOS/Linux is sufficient; the app bundle is included. There are no external uploads, remote scripts or analytics. macOS installs the user LaunchAgent `com.ethansk.codex-live-viewer`; other supported POSIX systems start a detached process. An updated server is restarted by the next helper invocation on macOS. No administrator permission is required.
+
+Link creation serializes server startup and rechecks a slow health response before restarting anything. A cold start has a bounded 20-second readiness window. A recovered read, including an unchanged-file response, clears its stale connection error without replacing a newer user-action status.
 
 Registrations live under `$CODEX_HOME/state/live-viewer/` (default `~/.codex/state/live-viewer/`), outside the published skill. Random document capabilities map to explicitly registered canonical paths. The browser cannot register a new arbitrary path. Host/origin checks, save headers, no-store responses and no-referrer policy protect the API. Capability URLs grant local read/write access to their registered file: keep them local and private. Requests and document contents are not logged. Missing files/services produce errors, not embedded stale fallback content.
 

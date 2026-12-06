@@ -38,7 +38,7 @@ Use **Open file** to read another Markdown or code file from disk. In browsers w
 
 ## Keep symbols visible
 
-Copy these short expressions into a chat client that supports LaTeX. This Markdown viewer shows their source:
+Preview renders these explicit LaTeX expressions with bundled KaTeX. Edit and fenced code keep their original source:
 
 ```latex
 \(\underline{\textsf{10\% cheaper than Balanced}}\)
@@ -51,3 +51,15 @@ Copy these short expressions into a chat client that supports LaTeX. This Markdo
 ```
 
 Ordinary Markdown keeps 10% and $500 unchanged. In a supporting renderer, the backslashes tell LaTeX to display literal symbols without displaying those escape backslashes.
+
+## Scan important details
+
+This fictional status table uses words as well as colour. Long evidence and filenames belong after the scan view.
+
+| Item | Status | What it means |
+| --- | --- | --- |
+| Main page | \(\textsf{\color{#67e8f9}Update}\) | Image swap |
+| Account access | \(\textsf{\color{#fb923c}Check}\) | Not verified |
+| Source file | \(\textsf{\color{#22c55e}Saved}\) | Confirmed |
+
+Read the status words alone: \(\underline{\textsf{Update}}\), \(\underline{\textsf{Check}}\), \(\underline{\textsf{Saved}}\). They keep the distinction clear without relying on colour.
