@@ -79,11 +79,11 @@ Use a separate section marker only when the purpose changes. Supporting blocks a
 
 Repeat the rainbow check in a read-only side conversation with an Agent Flow full prompt: each distinct answer gets a visible rainbow question based on its authored words immediately above an enlarged ⮑. Run the documented standard-input helper with an explicit offset and verify the shared counter remains unchanged; source tracing and formatting must not mutate the main workspace. User-requested — 2026-10-27.
 
-Every rainbow question needs its own preceding descriptive In response to sentence. Explain in simple language what the rainbow text is about, naming the actual feature, earlier claim or change. Read the sentence and rainbow text without earlier messages: the subject must be clear. Ground it in the real message/history, preserve any exact quotation included, and keep the answer separate. Preserve the rainbow question’s wording, meaning and length. Never invent context or treat an unrelated reading highlight as another question. User-requested and clarified — 2026-10-28.
+Apply the [one-sentence context check](../SKILL.md#read-and-check-reliably) with the question, answer and history hidden. “The export settings” fails. “The export ends a frame early when two clips meet, cutting off the last caption” gives enough context to recall the issue a day later. Check the statement against the actual source, including any uncertainty. Preserve exact quotations and the rainbow question’s meaning and length. User-requested — 2026-10-28, clarified 2026-12-15.
 
 ```markdown
 > **In response to:** An earlier reply claimed that the full annotation replaces the short question.
-
+>
 > Can I still see my short question below the full annotation?
 
 \(\huge\text{⮑}\) The short question stays visible, directly above the answer.
