@@ -2,9 +2,9 @@ import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
 import {enableLatex} from './latex.js';
 
-export function renderMarkdown(source, {images = {}, links = {}, live = false} = {}) {
+export function renderMarkdown(source, {images = {}, links = {}, live = false, highlight = true} = {}) {
   const md = new MarkdownIt({html: false, linkify: false, typographer: false, highlight(code, language) {
-    return language && hljs.getLanguage(language) ? hljs.highlight(code, {language}).value : '';
+    return highlight && language && hljs.getLanguage(language) ? hljs.highlight(code, {language}).value : '';
   }});
   enableLatex(md);
   md.block.ruler.before('hr','front_matter',(state,start,end,silent)=>{
@@ -14,7 +14,7 @@ export function renderMarkdown(source, {images = {}, links = {}, live = false} =
     if(silent)return true;
     const token=state.push('front_matter','',0);token.map=[0,stop+1];token.content=state.getLines(1,stop,0,false);state.line=stop+1;return true;
   });
-  md.renderer.rules.front_matter=(tokens,index)=>`<details open class="passage" data-start="1" data-end="${tokens[index].map[1]}"><summary>Skill metadata</summary><pre><code>${hljs.highlight(tokens[index].content,{language:'yaml'}).value}</code></pre></details>`;
+  md.renderer.rules.front_matter=(tokens,index)=>`<details open class="passage" data-start="1" data-end="${tokens[index].map[1]}"><summary>Skill metadata</summary><pre><code>${highlight ? hljs.highlight(tokens[index].content,{language:'yaml'}).value : md.utils.escapeHtml(tokens[index].content)}</code></pre></details>`;
   // Source maps come from the parser, including repeated and nested list items.
   md.core.ruler.push('source_lines', state => {
     const names = new Map();
@@ -69,4 +69,37 @@ export function selectPassage(root, line) {
   return candidates.filter(el => +el.dataset.start <= line && +el.dataset.end >= line)
     .sort((a,b) => (+a.dataset.end - +a.dataset.start) - (+b.dataset.end - +b.dataset.start) || (a.contains(b) ? 1 : -1))[0]
     || candidates.find(el => +el.dataset.start >= line) || candidates.at(-1);
+}
+
+// Only colour the code inside a fence. Keep the selected passage, table widths and open details in place.
+// Build spans from text nodes so markup-looking code can never turn into HTML. GPT-6.3 Astra.
+export function paintCode(element,language,theme) {
+  const scan=theme?.tokenizer(language);
+  const surface=element.closest('pre');
+  surface.removeAttribute('style');
+  const source=element.textContent;
+  // Keep unusually large embedded examples readable without building millions of DOM nodes.
+  if (source.length>250000) {element.textContent=source;return;}
+  if (!scan) {
+    if (language && hljs.getLanguage(language)) element.innerHTML=hljs.highlight(source,{language}).value;
+    else element.textContent=source;
+    return;
+  }
+  for (const [property,value] of Object.entries(theme.variables)) surface.style.setProperty(property,value);
+  const nodes=document.createDocumentFragment();
+  let stack=null;
+  for (const [i,line] of source.split('\n').entries()) {
+    if (i) nodes.append('\n');
+    let offset=0;
+    stack=scan(line,stack,(a,b,style)=>{
+      if (a>offset) nodes.append(line.slice(offset,a));
+      const span=document.createElement('span');
+      span.style.cssText=style;
+      span.textContent=line.slice(a,b);
+      nodes.append(span);
+      offset=b;
+    });
+    if (offset<line.length) nodes.append(line.slice(offset));
+  }
+  element.replaceChildren(nodes);
 }

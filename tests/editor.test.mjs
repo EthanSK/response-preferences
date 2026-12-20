@@ -19,6 +19,92 @@ function boot(document, setup = () => {}) {
   return {dom,errors};
 }
 
+function choose(window,id,value) {
+  const input=window.document.getElementById(id);
+  input.value=value;
+  input.dispatchEvent(new window.Event('change',{bubbles:true}));
+}
+
+test('VS Code settings survive reopening, preserve drafts, search, target and both panes',async()=>{
+  const source='// ID 123\n{"field": "before"}';
+  const {dom,errors}=boot({name:'example.json',source,line:2});
+  const w=dom.window,d=w.document;
+  const settle=()=>new Promise(resolve=>setTimeout(resolve,70));
+  let saved;
+  try {
+    await settle();
+    d.querySelector('[data-mode="split"]').click();
+    await settle();
+    const original=d.querySelector('#preview .cm-content');
+    const editor=d.querySelector('#editor .cm-content');
+    assert.ok(original);
+    assert.equal(original.getAttribute('contenteditable'),'false');
+    const colour=()=>[...editor.querySelectorAll('span')].find(el=>el.textContent==='// ID 123').style.color;
+    assert.equal(colour(),'rgb(139, 148, 158)');
+    d.querySelector('#search').click();
+    for(const [name,value] of [['search','before'],['replace','draft']]){
+      const input=d.querySelector('.cm-search input[name="'+name+'"]');
+      input.value=value;input.dispatchEvent(new w.Event('change',{bubbles:true}));
+    }
+    const replaceAll=[...d.querySelectorAll('.cm-search button')].find(b=>b.textContent==='replace all');
+    replaceAll.click();
+    d.querySelector('#settings').click();
+    assert.equal(d.activeElement.id,'appearance');
+    choose(w,'appearance','light');
+    choose(w,'code-theme','Dark+');
+    await settle();
+    assert.equal(d.documentElement.dataset.theme,'light');
+    assert.equal(colour(),'rgb(106, 153, 85)');
+    assert.equal(d.querySelector('#dirty').textContent,'Unsaved changes');
+    assert.equal(d.querySelector('#preview .cm-content'),original);
+    assert.equal(d.querySelector('#editor .cm-content'),editor);
+    for (const pane of [original,editor]) assert.match(pane.querySelector('.cm-target-line').textContent,/draft/);
+    assert.ok(d.querySelector('.cm-search'));
+    d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.equal(d.activeElement.id,'settings');
+    assert.equal(d.querySelector('#preferences').hidden,true);
+    editor.dispatchEvent(new w.KeyboardEvent('keydown',{key:'z',code:'KeyZ',ctrlKey:true,bubbles:true}));
+    await settle();
+    assert.match(original.textContent,/before/);
+    assert.equal(d.querySelector('#dirty').textContent,'Snapshot');
+    saved=Object.entries(w.localStorage);
+    assert.equal(saved.length,1);
+    assert.deepEqual(JSON.parse(saved[0][1]),{appearance:'light',code:'Dark+'});
+    assert.deepEqual(errors,[]);
+  } finally { w.close(); }
+  const next=boot({name:'another.ts',source:'const item = 12;'},win=>win.localStorage.setItem(...saved[0]));
+  try {
+    const doc=next.dom.window.document;
+    assert.equal(doc.querySelector('#code-theme').value,'Dark+');
+    assert.equal(doc.documentElement.dataset.theme,'light');
+    assert.equal(doc.querySelector('#editor').style.getPropertyValue('--code'),'#1E1E1E');
+    choose(next.dom.window,'code-theme','original');
+    assert.ok(doc.querySelector('.tok-keyword'));
+    assert.equal(doc.querySelector('#editor').style.getPropertyValue('--code'),'');
+    assert.deepEqual(next.errors,[]);
+  } finally {next.dom.window.close();}
+});
+
+test('Markdown fences stay inert and selected across code theme changes with blocked storage',async()=>{
+  const source=['# Example','```ts','const msg = "<img src=x onerror=alert(1)>";','```'].join('\n');
+  const {dom,errors}=boot({name:'test.md',source,line:3},w=>{
+    Object.defineProperty(w,'localStorage',{get(){throw new Error('unavailable');}});
+  });
+  try {
+    await new Promise(resolve=>setTimeout(resolve,60));
+    const d=dom.window.document;
+    const block=d.querySelector('.code-block.selected code');
+    assert.equal(block.querySelector('span').style.color,'rgb(255, 123, 114)');
+    choose(dom.window,'code-theme','Dark+');
+    assert.equal(block.querySelector('span').style.color,'rgb(86, 156, 214)');
+    assert.match(d.querySelector('#preference-note').textContent,/only apply to this tab/);
+    assert.equal(d.querySelector('.code-block.selected code'),block);
+    assert.equal(block.textContent,source.split('\n')[2]+'\n');
+    assert.equal(block.querySelector('img'),null);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('word wrap starts on and can be toggled across editor and preview modes',()=>{
   const source='A long paragraph '.repeat(40)+'\n  Indented text';
   const {dom,errors}=boot({name:'letter.txt',source});

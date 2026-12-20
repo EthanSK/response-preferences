@@ -18,7 +18,8 @@ import {yaml} from '@codemirror/legacy-modes/mode/yaml';
 import {shell} from '@codemirror/legacy-modes/mode/shell';
 import {rust} from '@codemirror/legacy-modes/mode/rust';
 import {go} from '@codemirror/legacy-modes/mode/go';
-import {renderMarkdown, selectPassage} from './markdown.js';
+import {supportsSyntax,syntaxExtension} from './syntax.js';
+import {renderMarkdown, selectPassage, paintCode} from './markdown.js';
 import {decodeText, writeIfUnchanged} from './files.js';
 import {resizeTables} from './table-resize.js';
 import {installAppearance} from './theme.js';
@@ -27,6 +28,28 @@ import {viewerIcon} from './viewer-icons.js';
 const $ = id => document.getElementById(id);
 const data = JSON.parse($('document-data').textContent);
 const language = new Compartment();
+const syntax = new Compartment();
+let theme=null, previewView=null;
+const extension=()=>name.split('.').pop();
+const scanner=()=>theme?.tokenizer(extension());
+function highlighting() {
+  const scan=scanner();
+  return scan ? syntaxExtension(scan) : syntaxHighlighting(colours);
+}
+function clearCodeSurface(element) {
+  for (const key of Array.from(element.style)) if (key.startsWith('--code')) element.style.removeProperty(key);
+}
+function applyCodeSurface(element) {
+  clearCodeSurface(element);
+  if (theme && supportsSyntax(extension())) for (const [key,value] of Object.entries(theme.variables)) element.style.setProperty(key,value);
+}
+function paintFences() {
+  for (const block of $('preview').querySelectorAll('pre > code')) {
+    const lang=block.className.match(/(?:^|\s)language-(\S+)/)?.[1] || (block.closest('details')?'yaml':'');
+    if (lang) paintCode(block,lang,theme);
+  }
+  positionPassageRail();
+}
 const wordWrap = new Compartment();
 const targetEffect = StateEffect.define();
 const targetGutter = new class extends GutterMarker {elementClass = 'cm-target-gutter';}();
@@ -66,7 +89,7 @@ function modeFor(name) {
     const support=modeFor('code.'+suffix);
     return Array.isArray(support)?null:support.language || support;
   }});
-  const modes = {md, markdown:md, js: () => javascript(), mjs: () => javascript(), cjs: () => javascript(), jsx: () => javascript({jsx:true}), ts: () => javascript({typescript:true}), tsx: () => javascript({typescript:true,jsx:true}), py: python, json, html, htm:html, css, sql, yaml: () => StreamLanguage.define(yaml), yml: () => StreamLanguage.define(yaml), sh: () => StreamLanguage.define(shell), zsh: () => StreamLanguage.define(shell), bash: () => StreamLanguage.define(shell), rs: () => StreamLanguage.define(rust), go: () => StreamLanguage.define(go)};
+  const modes = {md, markdown:md, js: () => javascript(), mjs: () => javascript(), cjs: () => javascript(), jsx: () => javascript({jsx:true}), ts: () => javascript({typescript:true}), tsx: () => javascript({typescript:true,jsx:true}), py: python, json, jsonc:json, mts:()=>javascript({typescript:true}), cts:()=>javascript({typescript:true}), html, htm:html, css, sql, yaml: () => StreamLanguage.define(yaml), yml: () => StreamLanguage.define(yaml), sh: () => StreamLanguage.define(shell), zsh: () => StreamLanguage.define(shell), bash: () => StreamLanguage.define(shell), rs: () => StreamLanguage.define(rust), go: () => StreamLanguage.define(go)};
   return modes[ext]?.() || [];
 }
 let name = data.name || 'document.md', baseline = data.source, rawBaseline = data.source, fileHandle = null, busy = false;
@@ -102,10 +125,18 @@ function updateDirty() {
 const extensions = () => [
   basicSetup, EditorState.readOnly.of(Boolean(promptTimeline)),
   keymap.of([indentWithTab, {key:'Mod-s', run:() => {(fileHandle || live) ? saveFile() : downloadFile(); return true;}}]),
-  language.of(modeFor(name)), syntaxHighlighting(colours), selectedLine, scrollPastEnd(),
+  language.of(modeFor(name)), syntax.of(highlighting()), selectedLine, scrollPastEnd(),
   wordWrap.of(wordWrapEnabled ? EditorView.lineWrapping : []),
   EditorView.contentAttributes.of({'aria-label':'Document source'}),
-  EditorView.updateListener.of(update => {if (update.docChanged) {updateDirty();clearTimeout(renderTimer);renderTimer=setTimeout(render,180);}})
+  EditorView.updateListener.of(update => {
+    if (!update.docChanged) return;
+    updateDirty();
+    clearTimeout(renderTimer);
+    if (previewView) {
+      previewView.dispatch({changes:update.changes});
+      $('line').max=update.state.doc.lines;
+    } else renderTimer=setTimeout(render,180);
+  })
 ];
 const editor = new EditorView({parent:$('editor'), state:EditorState.create({doc:baseline, extensions:extensions()})});
 const tableWidths = new Map();
@@ -123,12 +154,42 @@ function positionPassageRail() {
   rail.style.top=`${box.top-pane.top+preview.scrollTop}px`;
   rail.style.height=`${Math.max(2,box.height)}px`;
 }
+// Use CodeMirror's viewport for code previews too. Building a span for every token in a
+// multi-megabyte document would otherwise lock up Split on every edit. GPT-6.3 Astra.
+function renderSource() {
+  const preview=$('preview');
+  if (currentMode==='edit' || !supportsSyntax(extension())) {
+    resetPreview();
+    if (currentMode==='edit') {preview.replaceChildren();return;}
+    const pre=document.createElement('pre');
+    pre.textContent=editor.state.doc.toString();
+    preview.replaceChildren(pre);
+    return;
+  }
+  if (previewView) return;
+  applyCodeSurface(preview);
+  preview.classList.add('source-preview');
+  const scan=scanner();
+  preview.replaceChildren();
+  previewView=new EditorView({parent:preview,doc:editor.state.doc,extensions:[
+    EditorState.readOnly.of(true),EditorView.editable.of(false),syntax.of(scan ? syntaxExtension(scan) : []),
+    wordWrap.of(wordWrapEnabled ? EditorView.lineWrapping : []),selectedLine,scrollPastEnd(),
+    EditorView.contentAttributes.of({'aria-label':'Code preview'})
+  ]});
+}
+function resetPreview() {
+  previewView?.destroy();previewView=null;
+  $('preview').classList.remove('source-preview');
+  clearCodeSurface($('preview'));
+}
 function render() {
   passageObserver?.disconnect();
   cleanupTableResize();
   if (promptTimeline) $('preview').replaceChildren(renderPromptTimeline(promptTimeline, liveQuery()));
-  else if (/\.(md|markdown)$/i.test(name)) $('preview').innerHTML = renderMarkdown(editor.state.doc.toString(), {images,links,live:!!live});
-  else {const pre=document.createElement('pre');pre.textContent=editor.state.doc.toString();$('preview').replaceChildren(pre);}
+  else if (/\.(md|markdown)$/i.test(name)) {
+    $('preview').innerHTML = renderMarkdown(editor.state.doc.toString(), {images,links,live:!!live,highlight:false});
+    paintFences();
+  } else renderSource();
   cleanupTableResize = resizeTables($('preview'), tableWidths);
   $('line').max=editor.state.doc.lines;
 }
@@ -140,6 +201,7 @@ function jump(value, fromHash = false, endValue = value) {
   const pos=editor.state.doc.line(line).from;
   const positions=Array.from({length:endLine-line+1},(_,index)=>editor.state.doc.line(line+index).from);
   editor.dispatch({effects:[targetEffect.of(positions),EditorView.scrollIntoView(pos,{y:'center'})],selection:{anchor:pos}});
+  previewView?.dispatch({effects:[targetEffect.of(positions),EditorView.scrollIntoView(pos,{y:'center'})]});
   $('preview').querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));
   const passage=selectPassage($('preview'),line);
   if(passage) {
@@ -160,6 +222,8 @@ async function loadFile(file, handle=null) {
   const text=decodeText(await file.arrayBuffer());
   name=file.name;updateViewerIcon();rawBaseline=text;baseline=normalise(text);sourceEol=text.includes('\r\n')?'\r\n':'\n';sourceBom=text.startsWith('\ufeff');
   live=null;promptTimeline=null;hasTarget=false;fileHandle=handle;images={};links={};tableWidths.clear();$('reload').hidden=true;
+  resetPreview();
+  applyCodeSurface($('editor'));
   editor.setState(EditorState.create({doc:baseline,extensions:extensions()}));
   $('filename').textContent=name;$('filename').title=name;$('file-note').textContent='Opened from disk · does not update automatically';
   $('snapshot-note').textContent=handle?'Save writes to the file you picked. Download copy creates a separate file.':'Download copy to keep your edits. The file you opened is unchanged.';
@@ -211,13 +275,15 @@ async function refreshLive(force=false) {
     name=next.name;rawBaseline=next.source;baseline=normalise(next.source);liveRevision=next.revision;externalChange=false;
     promptTimeline=next.prompt || null;
     sourceEol=next.source.includes('\r\n')?'\r\n':'\n';sourceBom=next.source.startsWith('\ufeff');images=next.images;links=next.links;
+    resetPreview();
+    applyCodeSurface($('editor'));
     editor.setState(EditorState.create({doc:baseline,extensions:extensions()}));
     const title = promptTimeline ? 'Agent Flow prompt' : name;
     $('filename').textContent=title;$('filename').title=next.path;$('file-note').textContent=next.path;
     $('snapshot-note').textContent=promptTimeline ? 'Saved prompt' : 'Live file · Save writes to the original file.';
     document.title=title+' · Live file viewer';
     updateViewerIcon();
-    if(first && next.appearance)installAppearance(document.documentElement,$('theme'),next.appearance);
+    if(first && next.appearance)updateAppearance(next.appearance);
     if(first)currentMode=/\.(md|markdown)$/i.test(name)?'preview':'edit';
     setMode(currentMode);updateDirty();if(!hasTarget)say('File opened');
   } catch(error) {
@@ -240,7 +306,9 @@ $('word-wrap').onclick = () => {
   const pressed = String(wordWrapEnabled);
   $('word-wrap').setAttribute('aria-pressed', pressed);
   $('workspace').dataset.wordWrap = pressed;
-  editor.dispatch({effects: wordWrap.reconfigure(wordWrapEnabled ? EditorView.lineWrapping : [])});
+  const effects=wordWrap.reconfigure(wordWrapEnabled ? EditorView.lineWrapping : []);
+  editor.dispatch({effects});
+  previewView?.dispatch({effects});
 };
 $('jump-form').onsubmit=event=>{event.preventDefault();jump($('line').value);};
 $('search').onclick=()=>{if(currentMode==='preview')setMode('edit');openSearchPanel(editor);editor.focus();};
@@ -255,7 +323,19 @@ $('reveal').onclick=async()=>{
 $('reload').hidden=!live;
 $('reload').onclick=()=>{if(!isDirty() || confirm('Reload file and discard your unsaved changes?'))refreshLive(true);};
 $('file-input').onchange=async()=>{const file=$('file-input').files[0];if(file)try{await loadFile(file);}catch(error){say('Could not open this file. '+error.message);}finally{$('file-input').value='';}};
-installAppearance(document.documentElement, $('theme'), data.appearance);
+const updateAppearance=installAppearance(document.documentElement,data.appearance,next=>{
+  theme=next;
+  applyCodeSurface($('editor'));
+  // Reconfigure only the colours. Do not reload the file or drop unsaved changes and undo history.
+  editor.dispatch({effects:syntax.reconfigure(highlighting())});
+  if (/\.(md|markdown)$/i.test(name)) paintFences();
+  else if (previewView) {
+    // Retain the preview's scroll position and line targets when switching themes. Found and fixed by GPT-6.3 Astra.
+    applyCodeSurface($('preview'));
+    const scan=scanner();
+    previewView.dispatch({effects:syntax.reconfigure(scan ? syntaxExtension(scan) : [])});
+  }
+});
 $('preview').onclick=event=>{const unavailable=event.target.closest('[data-unavailable]');if(unavailable){event.preventDefault();say('Open the linked file from disk. It is not included in this viewer.');}};
 $('preview').addEventListener('load',positionPassageRail,true);
 $('preview').addEventListener('toggle',positionPassageRail,true);

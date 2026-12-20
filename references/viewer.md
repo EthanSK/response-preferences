@@ -23,6 +23,14 @@ Preview/Edit/Split, syntax colours, line jumps, search/replace, undo, table resi
 
 For a report that should be understandable at a glance, use short coloured status words plus ordinary text labels, a compact scan table and linked details for long filenames/evidence. KaTeX already supports the colour and underline patterns from the skill. The viewer keeps the standard status palette readable in light mode and uses quiet alternating table rows to help follow a row; it does not invent statuses or colour a report automatically. Check both desktop and narrow layouts. Registered local raster pictures can also be opened from ordinary evidence links, as well as embedded previews; unregistered files remain unavailable.
 
+## Code themes
+
+**Settings** in the top toolbar saves appearance and code theme in local browser storage. Automatic appearance follows the registered Codex mode or the system. Automatic code colours follow that light or dark appearance. Select a particular VS Code theme to hold it fixed or choose **Original viewer colours** to use the previous highlighting. The live viewer and public site have separate storage. If storage is unavailable, a change lasts for this tab only.
+
+The viewer uses VS Code’s ordered TextMate rules and Shiki’s offline grammars. It treats both `.json` and `.jsonc` as JSON with comments. The viewer does not run a project language server, extension-specific rules or custom user overrides. These can affect colours in VS Code, particularly TypeScript symbols. Very long lines and unusually large Markdown examples can appear as plain text.
+
+`src/vscode-themes.json` is generated from Microsoft's pinned [VS Code source](https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults). To refresh, update the revision in `scripts/update-vscode-themes.mjs`, run it with Node, then run `npm run check`. Ordinary builds use the checked-in data offline. Check real editor and preview colours, line links, switching with an unsaved edit, undo and reopening in another tab.
+
 ## Local file service
 
 `scripts/live-viewer.py` provides the shared app and read/save API at `127.0.0.1:59343`. Python 3.9+ on macOS/Linux is sufficient; the app bundle is included. There are no external uploads, remote scripts or analytics. macOS installs the user LaunchAgent `com.ethansk.codex-live-viewer`; other supported POSIX systems start a detached process. An updated server is restarted by the next helper invocation on macOS. No administrator permission is required.

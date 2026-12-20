@@ -20,6 +20,16 @@ export function describe(result: Result): string {
 }
 ```
 
+Try **Settings** → **Code theme**. Compare the TypeScript above with this JSON example. The number in the comment stays part of the comment.
+
+```jsonc
+{
+  // Show the latest 12 entries
+  "limit": 12,
+  "order": "descending"
+}
+```
+
 ## Keep your changes
 
 Use **Download copy** to export the edited source. A generated page does not change its original file.

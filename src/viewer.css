@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 
 /* Header: identity row, then one wrapping toolbar row */
-header{flex:none;display:flex;flex-direction:column;gap:5px;padding:7px 10px 6px 12px;background:var(--chrome);border-bottom:1px solid var(--line)}
+header{position:relative;z-index:4;flex:none;display:flex;flex-direction:column;gap:5px;padding:7px 10px 6px 12px;background:var(--chrome);border-bottom:1px solid var(--line)}
 .identity{display:flex;align-items:center;gap:8px;min-width:0;min-height:22px}
 .mark{width:18px;height:18px;flex:none}
 .file{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
@@ -87,6 +87,14 @@ header button svg{width:15px;height:15px;flex:none}
 :root[data-theme=light] .prompt-payload span{color:hsl(var(--word-hue) 75% 29%)}
 .prompt-payload img{display:block;max-width:100%;border-radius:8px}
 .actions button:disabled{color:var(--muted)}
+#settings[aria-expanded=true]{background:var(--panel-strong);color:var(--text)}
+#preferences{position:absolute;top:calc(100% - 2px);right:8px;width:min(300px,calc(100% - 16px));max-height:calc(100dvh - 12px);overflow:auto;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 10px;background:var(--chrome);border:1px solid var(--line-strong);border-radius:11px;box-shadow:0 8px 32px #0003,0 2px 8px #0002;font-size:12px}
+#preferences h2,#preferences pre,#preferences p{margin:0;grid-column:1/-1}
+#preferences h2{font-size:13px;font-weight:600}
+#preferences select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:5px 3px;min-width:0;cursor:pointer}
+#preferences pre{font:12px/1.6 var(--mono);border-radius:7px;background:var(--code);color:var(--code-text);padding:9px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#preferences p{color:var(--muted);font-size:11px}
+#preferences p:empty{display:none}
 .icon-sun{display:none}
 :root[data-theme=light] .icon-sun{display:block}
 :root[data-theme=light] .icon-moon{display:none}
@@ -106,16 +114,16 @@ header button svg{width:15px;height:15px;flex:none}
 #editor .cm-scroller{overflow:auto;overscroll-behavior:contain;font:12.5px/1.6 var(--mono)}
 #editor .cm-content{padding:8px 0}
 #editor .cm-line{padding:0 14px 0 8px}
-#editor .cm-gutters{background:var(--code);color:var(--muted);border-right:0}
+#editor .cm-gutters{background:var(--code);color:var(--code-gutter,var(--muted));border-right:0}
 #editor .cm-lineNumbers .cm-gutterElement{min-width:34px;padding:0 6px 0 10px;font-variant-numeric:tabular-nums}
-#editor .cm-foldGutter .cm-gutterElement{color:var(--muted);opacity:.75}
-#editor .cm-activeLine{background:var(--active-line)}
-#editor .cm-activeLineGutter{background:transparent;color:var(--text)}
+#editor .cm-foldGutter .cm-gutterElement{color:var(--code-gutter,var(--muted));opacity:.75}
+#editor .cm-activeLine{background:var(--code-active,var(--active-line))}
+#editor .cm-activeLineGutter{background:transparent;color:var(--code-current,var(--text))}
 /* Paint inside the existing number gutter: no extra column or layout width. */
-#editor .cm-lineNumbers .cm-target-gutter{box-shadow:inset -2px 0 0 var(--target-rail)}
-#editor .cm-target-line{background:var(--target)}
-#editor .cm-cursor,#editor .cm-dropCursor{border-left:1.5px solid var(--text)}
-#editor .cm-editor .cm-selectionBackground{background:var(--selection)!important}
+#editor .cm-lineNumbers .cm-target-gutter{box-shadow:inset -2px 0 0 var(--code-rail,var(--target-rail))}
+#editor .cm-target-line{background:var(--code-target,var(--target))}
+#editor .cm-cursor,#editor .cm-dropCursor{border-left:1.5px solid var(--code-cursor,var(--text))}
+#editor .cm-editor .cm-selectionBackground{background:var(--code-selection,var(--selection))!important}
 #editor .cm-selectionMatch{background:var(--accent-soft)}
 #editor .cm-matchingBracket,#editor .cm-nonmatchingBracket{background:var(--accent-soft);outline:1px solid var(--accent-strong)}
 #editor .cm-nonmatchingBracket{outline-color:var(--syn-invalid)}
@@ -226,7 +234,12 @@ header button svg{width:15px;height:15px;flex:none}
    eight-pixel gap and cannot overlap text or be clipped by a table wrapper. */
 #preview .passage{scroll-margin:24px}
 #preview .selected{background-color:var(--target);border-radius:4px}
-#preview .selected pre{background:linear-gradient(var(--target),var(--target)),var(--code)}
+#preview .selected pre{background:linear-gradient(var(--code-target,var(--target)),var(--code-target,var(--target))),var(--code)}
+#preview.source-preview{padding:0;background:var(--code);color:var(--code-text)}
+#preview.source-preview .cm-editor{height:100%}
+#preview.source-preview .cm-scroller{font:12.5px/1.6 var(--mono)}
+#preview.source-preview .cm-content{padding:8px 10px}
+#preview.source-preview .cm-target-line{background:var(--code-target,var(--target))}
 #passage-rail{position:absolute;width:2px;border-radius:1px;background:var(--target-rail);pointer-events:none}
 
 /* Status bar: live messages on the left, the source-of-truth note on the right */
