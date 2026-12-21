@@ -42,7 +42,7 @@ header{position:relative;z-index:4;flex:none;display:flex;flex-direction:column;
 .mark{width:18px;height:18px;flex:none}
 .file{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
 #filename{margin:0;font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1.4;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#file-note{margin:0;font-size:11px;line-height:1.4;color:var(--muted);min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#file-note{margin:0;font-size:11px;line-height:1.4;color:var(--muted);min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 #dirty{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:var(--panel);font-size:11px;line-height:1;color:var(--muted);white-space:nowrap}
 #dirty.unsaved{color:var(--warn);background:var(--target)}
 #dirty.unsaved::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}

@@ -133,6 +133,29 @@ test('word wrap starts on and can be toggled across editor and preview modes',()
   }
 });
 
+test('the live header wraps the full path independently of editor word wrap',async()=>{
+  const path='/projects/long path/'+ 'a'.repeat(140)+'/example.ts';
+  const {dom,errors}=boot({source:'',live:true},window=>{
+    window.history.replaceState(null,'','?doc=registered');
+    window.fetch=async()=>({ok:true,status:200,json:async()=>({name:'example.ts',path,source:'one',revision:'one',images:{},links:{}})});
+  });
+  try{
+    const d=dom.window.document;
+    await new Promise(resolve=>setTimeout(resolve,100));
+    const note=d.querySelector('#file-note');
+    for(const wrap of [true,false]){
+      if(!wrap)d.querySelector('#word-wrap').click();
+      assert.equal(d.querySelector('#workspace').dataset.wordWrap,String(wrap));
+      assert.equal(note.textContent,path);
+      const style=dom.window.getComputedStyle(note);
+      assert.equal(style.whiteSpace,'pre-wrap');
+      assert.equal(style.overflowWrap,'anywhere');
+      assert.notEqual(style.textOverflow,'ellipsis');
+    }
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
 test('whole-file skill view opens metadata without a highlight, while Go still selects line one',async()=>{
   const {dom,errors}=boot({source:'',live:true},window=>{
     window.history.replaceState(null,'','?doc=registered');
