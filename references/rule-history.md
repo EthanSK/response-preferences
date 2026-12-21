@@ -1,6 +1,11 @@
 # Response-rule history
 
-Read when auditing the reasons for a response rule, investigating a recurrence, or revising its checks. These are the original agent-initiated audit notes moved out of the frequently reread core during Ethan’s requested 2026-11-02 deduplication. The current [SKILL.md](../SKILL.md) governs operation; these dated passages preserve provenance and explanatory context rather than a separate rule set. User wording and examples elsewhere remain in place.
+Read when auditing the reasons for a response rule, investigating a recurrence, or revising its checks. The original notes from Ethan’s 2026-11-02 consolidation are followed by later additions grouped by topic. The current [SKILL.md](../SKILL.md) governs operation; these dated passages preserve provenance and explanatory context rather than a separate rule set. User wording and examples elsewhere remain in place.
+
+- [Original audit notes](#note-1)
+- [Reply coverage and scanning](#reply-coverage-and-scanning)
+- [Links and formatting](#links-and-formatting)
+- [Project scope and publication](#project-scope-and-publication)
 
 ## Note 1
 
@@ -89,3 +94,47 @@ Self-improved — 2026-10-29: a progress reply sent an unfinished source-link pl
 ## Note 22
 
 Self-improved — 2026-10-25: include numerical result summaries in the bold-word scan after a progress update omitted their underline. (Codex task: 01a173bb-f738-71c1-979e-2bd678bf5d3a)
+
+## Reply coverage and scanning
+
+Self-improved — 2026-11-09: a Realivy announcement omitted its purpose cue despite the general commentary check (Codex task: `01a17dae-b7d0-7f51-9c76-a88fe960534d`).
+
+Self-improved — 2026-11-30: the VS Code reset final omitted the DevTools/no-restart explanation supplied in commentary, and Ethan's screenshot showed the question above a final that did not answer it (task `01a22cc7-9c3c-7c91-b30b-791c9eebe298`).
+
+Self-improved — 2026-11-02: an unrecorded count let a progress update exceed the interval.
+
+Self-improved — 2026-12-01: a render-only pass missed these visible requirements in Analytics replies (task `01a208f6-6a21-7092-ac78-3ca7d13679c6`).
+
+Self-improved — 2026-11-09: a linked progress explanation omitted its underlined cue; a source link does not replace the cue.
+
+Self-improved — 2026-11-26: resumed progress updates omitted cues and a later cue omitted its closing delimiter (Codex task: `01a178cb-6a97-7ef0-a550-fa8a58547294`).
+
+Self-improved — 2026-11-03: a one-sentence lint wait omitted its cue after a long test run.
+
+Self-improved — 2026-12-04: this catches a context-only answer after a failed formatting helper (task `01a17dae-b7d0-7f51-9c76-a88fe960534d`).
+
+Self-improved — 2026-11-23: terse follow-ups in the drag-edge task lost question context and scanning cues (Codex task: `01a204d3-c4ef-7a23-b567-1653568ed203`).
+
+Self-improved — 2026-11-10: a completed-review recap used the active-review marker (Codex task: `01a17fc9-2554-7772-a4e9-641816b1f486`).
+
+Self-improved — 2026-11-16: a direct answer inside working commentary missed its question context (Codex task: `01a1e200-27c7-7ba2-8d16-b19d85aba01b`).
+
+## Links and formatting
+
+Self-improved — 2026-12-15: a rule update linked an earlier skill announcement for a different file.
+
+Self-improved — 2026-12-09: repeated extra braces broke new commentary cues after an earlier corrected draft passed; compare each actual outgoing cue, not a previously checked reply (Codex task: `01a1c11d-57c8-79f3-bb73-3549cdeaf19e`).
+
+Self-improved — 2026-11-20: make the existing final-draft check executable after a reported delimiter failure (Codex task: `01a1e4d9-9f64-7621-92ef-7bc6d6aa2a02`).
+
+Self-improved — 2026-11-15: a proposal omitted the closing backslash (Codex task: `01a19409-9c61-7a93-9d9c-ee26b3432774`).
+
+Self-improved — 2026-12-05: the testing-guidance reply omitted underlining from its final takeaway (task `01a24399-cd04-7872-87ae-244624762559`).
+
+Self-improved — 2026-11-09: a Fixed finding left its successful attempt/retry count bold without an underline (Codex task: `01a1826f-6a12-7d73-bbf5-0be7784610f2`).
+
+## Project scope and publication
+
+Self-improved — 2026-12-05: a global testing-guidance answer incorrectly included Env (task `01a24399-cd04-7872-87ae-244624762559`).
+
+Self-improved — 2026-12-06: separate publication checkouts had left the daily-use skill on an earlier Git history after a licensing rollout.
