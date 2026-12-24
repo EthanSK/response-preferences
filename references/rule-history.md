@@ -121,6 +121,8 @@ Self-improved — 2026-11-16: a direct answer inside working commentary missed i
 
 ## Links and formatting
 
+Self-improved — 2026-12-24: a progress update included a temporary document ID. The [viewer check](viewer.md#check-custom-viewers-before-linking) now requires the verified result before drafting the link.
+
 Self-improved — 2026-12-15: a rule update linked an earlier skill announcement for a different file.
 
 Self-improved — 2026-12-09: repeated extra braces broke new commentary cues after an earlier corrected draft passed; compare each actual outgoing cue, not a previously checked reply (Codex task: `01a1c11d-57c8-79f3-bb73-3549cdeaf19e`).
