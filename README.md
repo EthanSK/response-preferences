@@ -126,6 +126,8 @@ Projects can list additional user-approved emoji meanings in their existing inst
 
 ## Underlines for scanning
 
+Often the first word or phrase is all you need to read. In progress updates and final replies, underline the opening answer itself. “Yes” can stand alone. If the answer is “Only when docked”, keep that whole condition together. Skip greetings and filler.
+
 Underlining is required in substantive replies, including commentary and short explanations. Before sending, inspect the actual explanatory body; if it has no useful underlined cues, revise it. Bold, colour, rainbow questions, links, headings and footer cues do not substitute for underlining the answer. Choose the cues by meaning, preserve conditions and uncertainty, and retain explicit exact-output exceptions.
 
 When important words are bold, underline those same words too: bold alone is not a scanning cue. This applies to opening answers, conclusions, list lead-ins and test-result totals. In findings, check bold outcomes and attempt/retry counts separately from structural block labels; underline those outcomes or leave them plain. Use a plain short underline if bold adds nothing. Check the actual explanatory body for important details that lost useful underline cues; labels or a footer alone do not make the explanation skimmable. This is a judgment-based draft check, not a quota or mandatory checker run. Exact quotations, code, paths and link labels keep their original formatting.

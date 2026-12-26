@@ -97,6 +97,8 @@ Self-improved — 2026-10-25: include numerical result summaries in the bold-wor
 
 ## Reply coverage and scanning
 
+User-requested — 2026-12-26: “Often the first word or phrase is all I need to read, but often it doesn't get underlined.” The earlier body check could pass with a plain opening answer and a useful cue later. The demo also overgeneralised from isolated nouns to all one-word cues. A single word can give the full answer. Check whether reading the opening underline alone changes the meaning.
+
 Self-improved — 2026-11-09: a Realivy announcement omitted its purpose cue despite the general commentary check (Codex task: `01a17dae-b7d0-7f51-9c76-a88fe960534d`).
 
 Self-improved — 2026-11-30: the VS Code reset final omitted the DevTools/no-restart explanation supplied in commentary, and Ethan's screenshot showed the question above a final that did not answer it (task `01a22cc7-9c3c-7c91-b30b-791c9eebe298`).

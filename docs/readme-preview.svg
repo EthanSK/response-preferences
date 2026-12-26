@@ -12,7 +12,7 @@
     <path d="M34 180V213" stroke="#555" stroke-width="3" stroke-linecap="round"/>
     <text x="48" y="204" class="rainbow-preview"><tspan fill="#70f9fa">What</tspan> <tspan fill="#70faea">does</tspan> <tspan fill="#70fada">this</tspan> <tspan fill="#70fac9">skill</tspan> <tspan fill="#70fab8">actually</tspan> <tspan fill="#70faa8">do</tspan> <tspan fill="#70fa97">to</tspan> <tspan fill="#70faba">your</tspan> <tspan fill="#70fadd">replies?</tspan></text>
     <text x="32" y="258" font-size="38">⮑</text>
-    <text x="83" y="253" fill="#67e8f9">Response Preferences makes replies easier to skim.</text>
+    <text x="83" y="253" fill="#67e8f9" text-decoration="underline">Response Preferences makes replies easier to skim.</text>
     <text x="33" y="288"><tspan text-decoration="underline">The important points are underlined</tspan>, and emojis help you spot answers,</text>
     <text x="33" y="318">results and anything that needs you.</text>
     <text x="32" y="367" font-size="29">👉</text>

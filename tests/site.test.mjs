@@ -17,6 +17,24 @@ function demo(mobile=false,projectFetch){
  dom.window.eval(readFileSync('docs/window.js','utf8'));
  return dom;
 }
+test('the first underline carries the opening answer and any condition that changes it',()=>{
+ const dom=demo(),d=dom.window.document;
+ try {
+  // Check the actual examples Ethan might skim. A later underline cannot rescue a missed opening.
+  for(const [question,cue] of [
+   ['home-latex','No'],
+   ['home-unknown','Not yet'],
+   ['desk-u1','Yes'],
+   ['home-underline','Yes, if the cues include the result and its limits'],
+  ]){
+   const answer=d.querySelector('#'+question+' ~ .assistant [data-kind="answer"]');
+   assert.ok(answer,question);
+   const first=answer.querySelector('u');
+   assert.equal(first.textContent,cue,question);
+   assert.ok(answer.textContent.replace(/^⮑\s*/,'').startsWith(cue),question);
+  }
+ } finally {dom.window.close();}
+});
 test('conversation navigation, meanings and focus filters preserve the reply',()=>{
  const dom=demo(),d=dom.window.document;
  const link=d.querySelector('[data-chat="backup"]');link.click();
@@ -106,7 +124,7 @@ test('scanning cues preserve qualifications, colours, quotations and real links'
  assert.equal(d.querySelectorAll('.quote u,.user u,code u,a u,u a,u code').length,0);
  for(const colour of ['c-cyan','c-green','c-orange','c-red'])assert(d.querySelector('.conversation .'+colour+' u'),'Each colour also demonstrates scanning cues');
  const cues=[...d.querySelectorAll('.conversation .assistant u')].map(x=>x.textContent);
- for(const clue of ['packed but not uploaded','no off-site copy from tonight','after restarting the app','cannot guarantee that a model always follows them'])assert(cues.includes(clue),'Retain decisive qualification: '+clue);
+ for(const clue of ['The backup was packed but not uploaded','no off-site copy from tonight','after restarting the app','cannot guarantee that a model always follows them'])assert(cues.includes(clue),'Retain decisive qualification: '+clue);
  const u=d.querySelector('.conversation .assistant u');
  assert.equal(dom.window.getComputedStyle(u).textDecorationLine,'underline');
  assert.equal(u.closest('a'),null,'Underlines do not invent links');

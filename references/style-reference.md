@@ -126,6 +126,8 @@ For compact coloured values, copy `\(\textsf{\color{#67e8f9}100\%}\)`. The colou
 
 ## Underlined scanning cues
 
+- [Opening answer](../SKILL.md#response-preferences) examples: “Did it finish?” → \(\underline{\textsf{Yes}}\). “Can I close it?” → \(\underline{\textsf{Only after the upload finishes}}\). A plain “Yes” followed by an underlined detail hides the first answer. Underlining just “Yes” in the second case could lead someone to close it too soon.
+
 - Assume I am not going to read text without underlining. Put useful underlined cues throughout large explanations and lists of substantive points, not only in an opening or heading. Focus them on what I should focus on: the main answer, results, differences between options, caveats and actions. Read only the cues in order before sending and check that they explain what matters throughout the reply. The agent chooses words and density without a fixed quota; preserve subjects, useful verbs, negatives and conditions. Underlines and self-contained colour highlights support the same reading goal. User-requested — 2026-10-28, strengthening the 2026-10-27 preference while retaining the 2026-10-17 judgment-based wording.
 - Use `\(\underline{\textsf{not uploaded}}\)` inside ordinary prose. Keep the cue short, with `not`, `only` and other conditions when omitting them would reverse its meaning. A properly closed `\underline{\textsf{...}}` preserves spaces and the preferred font. The red examples omitted a closing brace; keep the whole short pattern intact. Colour stays in separate expressions.
 - When I use bold to emphasize important words, underline those same words too; bold alone is not a scanning cue. This includes important opening answers, conclusions and list lead-ins. Prefer a short underline without bold when bold adds nothing. Copy `\(\underline{\textsf{\textbf{Neither automatically wins}}}\)` when both are wanted, keeping the existing short-expression and escaping rules. Preserve exact quotations, code, paths and link labels. User-requested — 2026-10-09.
@@ -145,10 +147,10 @@ Choose prose phrases with verbs and useful connecting words to explain what happ
 For example:
 
 ```latex
-The \(\underline{\textsf{backup finished}}\) after copying the files. However, \(\underline{\textsf{the upload is still pending}}\) because the connection dropped. \(\underline{\textsf{Reconnect to finish the upload}}\); the saved backup remains available.
+\(\underline{\textsf{The backup finished}}\) after copying the files. However, \(\underline{\textsf{the upload is still pending}}\) because the connection dropped. \(\underline{\textsf{Reconnect to finish the upload}}\); the saved backup remains available.
 ```
 
-Reading only the underlines gives: “backup finished → the upload is still pending → Reconnect to finish the upload”. The verbs connect the results and next action into an understandable skim.
+Reading only the underlines gives: “The backup finished → the upload is still pending → Reconnect to finish the upload”. The verbs connect the results and next action into an understandable skim.
 
 For a coverage statement, write `The expanded \(\underline{\textsf{audit covers every enabled API’s visible quotas}}\).` The phrase includes the audit’s action and scope, so it reads as a claim when skimmed. Use the same judgment to choose useful wording for each cue.
 

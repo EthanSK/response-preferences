@@ -18,13 +18,13 @@ Merge the same request repeated in Agent Flow’s editable opening and XML befor
 >
 > \(\textsf{\color{#b5fa70}{Can} \color{#93fa70}{the} \color{#70fa70}{upload} \color{#70fa93}{resume?}}\)
 
-\(\huge\text{⮑}\) The upload \(\underline{\textsf{can resume}}\).
+\(\huge\text{⮑}\) \(\underline{\textsf{Yes}}\). The upload can resume from where it stopped.
 
 > **In response to:** Reloading the browser interrupts the upload’s local file access, so continuing may need the same file selected again.
 >
 > \(\textsf{\color{#93fa70}{What} \color{#70fa70}{happens} \color{#70fa93}{after} \color{#70fab5}{a} \color{#70fad8}{browser} \color{#70fafa}{reload?}}\)
 
-\(\huge\text{⮑}\) A browser reload \(\underline{\textsf{may require selecting the file again}}\).
+\(\huge\text{⮑}\) \(\underline{\textsf{You may need to select the file again}}\) after reloading.
 
 A hover-only link is optional when a longer original excerpt helps. Give each distinct question its own answer. Above the rainbow question, write one **In response to** sentence that brings back the exact issue if you return a day later. Read it by itself. Can you tell what happened and why it matters? Use real context, preserve exact quotations and keep the answer outside the quote. Separate the two quoted paragraphs with a bare `>` line so they share a vertical line. Keep the full question reminder.
 

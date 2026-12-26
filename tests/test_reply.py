@@ -46,6 +46,18 @@ class ReplyChecks(unittest.TestCase):
         # Syntax checks cannot infer which user messages or answers belong to the window.
         self.assertEqual([], reply.check(base+partial.replace('2 user', '0 user').replace('2/3', '0/0')))
 
+    def test_opening_answer_can_be_one_word_or_a_qualified_phrase(self):
+        # Ethan often reads only the first word or phrase. Keep both forms renderable.
+        context = '> **In response to:** The upload stopped halfway.\n>\n'
+        question = r'> \(\textsf{\color{#70fa70}{Can} \color{#70fa93}{it} \color{#70fab5}{resume?}}\)'
+        answers = ['Yes', 'Not yet', 'Yes, if the file is still available']
+        for commentary in (True, False):
+            for cue in answers:
+                with self.subTest(cue=cue, commentary=commentary):
+                    opening = r'\(\huge\text{⮑}\) \(\underline{\textsf{' + cue + r'}}\).'
+                    draft = context + question + '\n\n' + opening
+                    self.assertEqual([], check_fragment(draft, commentary=commentary))
+
     def test_short_sans_serif_underlines_and_separate_colour(self):
         good = (r'\(\huge\text{👉}\) The \(\underline{\textsf{Zapp app is ready}}\). '
                 r'\(\textsf{\color{#22c55e}The sign-in finished.}\)' + '\n\n'
