@@ -1,3 +1,4 @@
+# Generated from the chat title source. Do not edit this distribution.
 """Allocate one private Voice family symbol per coordinator. Never change chats."""
 import argparse
 import json

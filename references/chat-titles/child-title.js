@@ -1,3 +1,4 @@
+// Generated from the chat title source. Do not edit this distribution.
 (function childTitle(input) {
   // The terms “robot” and “pointing at me” describe the audience, never job status.
   // This pure planner cannot create, rename, pin or message a chat.

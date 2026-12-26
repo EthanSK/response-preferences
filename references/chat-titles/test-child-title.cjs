@@ -1,3 +1,4 @@
+// Generated from the chat title source. Do not edit this distribution.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

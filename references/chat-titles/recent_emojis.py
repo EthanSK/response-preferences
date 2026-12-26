@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Generated from the chat title source. Do not edit this distribution.
 """Keep a small private history of emoji prefixes chosen for Codex task titles."""
 
 import argparse

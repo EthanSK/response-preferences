@@ -1,3 +1,4 @@
+<!-- Generated from the chat title source. Do not edit this distribution. -->
 # Chat titles
 
 Use these defaults for new Codex chats. Explicit choices win, including manual edits, an exact title or a request for no emoji. Keep supplied wording and any meaningful suffix. Add a relevant icon unless the user has chosen one or wants none. Preserve an exact literal title as given. Leave existing chats alone on resumption or topic changes. Never bulk rename.

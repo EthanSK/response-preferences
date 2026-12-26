@@ -1,3 +1,4 @@
+# Generated from the chat title source. Do not edit this distribution.
 """Isolated tests. No Codex chats or real symbol histories are used."""
 import concurrent.futures
 import json
