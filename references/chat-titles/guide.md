@@ -1,0 +1,77 @@
+# Chat titles
+
+Use these defaults for new Codex chats. Explicit choices win, including manual edits, an exact title or a request for no emoji. Keep supplied wording and any meaningful suffix. Add a relevant icon unless the user has chosen one or wants none. Preserve an exact literal title as given. Leave existing chats alone on resumption or topic changes. Never bulk rename.
+
+Run the commands below from **the directory containing this guide**. The Python helpers use Python 3.9+ on macOS or Linux. They keep only local choices under `$CODEX_HOME/state` (default `~/.codex/state`), outside this package. No helper can create, rename, pin or message a chat. If tools, identity, permissions or storage are unavailable, keep existing names, report the specific gap and continue the work. Never infer permission to create a chat from its naming rules.
+
+## Then name the task
+
+1. On the first turn, read the opening request and choose a short, descriptive subject. Prefer ` | ` over a dash to save width. For work branching from a project or app, start with the name the user recognises, as in `🎹 Studio | Keyboard shortcuts`.
+2. Resolve the exact destination from the current thread ID or completed creation result. An assigned child title takes precedence over independent naming. Check the full title and host with `read_thread({threadId, includeTurns:false})`. If the title already fits, keep it. Never write back an abbreviated preview or guess an ID from a title or recency.
+3. Choose the format below before selecting a variable icon. For a Voice coordinator or its direct work child read [Voice family titles](#voice-family-titles). For inherited and notification prefixes read [Notification and parent-chat emojis](#notification-and-parent-chat-emojis). Finish a new pinned child under [Child audience](#child-audience). An independent chat gets one topic icon. Put one space between the complete prefix and text.
+4. Use the title at creation when supported. Otherwise use `set_thread_title` for the verified chat only. Check again for manual changes before writing. Verify the actual title by ID. Refresh the visible list if a simultaneous collision is possible. Resolve a collision once by changing only the newly chosen icon when uniqueness is required. Never move a chat to free an icon.
+5. Only after a confirmed title change, record the chosen topic with `python3 -B recent_emojis.py record --thread-id "$thread_id" --emoji "$topic_emoji" --family "$family"`. Use a simple family like music, tools, people, art, code or nature. Record the second icon for an inheriting child and just the topic for direct Voice work. Skip inherited and reserved icons, audience markers and coordinators. Recording the same choice for the same chat is idempotent.
+
+## Choosing a topic
+
+Compare current titles from `list_threads` across Pinned and manually retained custom sections. Resolve custom section item keys against enough rows from `threads`, even when absent from `pinnedThreads`. Exclude the destination ID, ignore titles without leading icons and compare whole emoji, including joined characters, variation selectors and skin tones. Include secondary topics. Treat inherited matches as intentional. Live titles determine collisions.
+
+For independent and secondary icons, check the last 12 choices with `python3 -B recent_emojis.py recent`. Prefer the concrete noun or concept, such as 💬 or 🗨️ for comments, 🎬 for video and 🎵 for music. If taken, look for another recognisable icon for the same subject before considering a metaphor. Among equally good unused choices, favour a different family from recent icons. Relevance beats novelty. Keep Voice tiles and zodiac reserves out of automatic topic choices.
+
+## Notification and parent-chat emojis
+
+Use a verified parent’s first subject icon, then a second icon for the specific subtask, as in `🎹🖨️🤖 Studio | Print labels`. Inherit only the family icon even from a multi-icon parent. Skip a notification parent's leading bell. Use the visible parent of a hidden side chat. The user identifying the parent is sufficient. Read its current title. A similar topic alone does not establish parentage. If uncertain, keep a relevant existing icon. Only direct Voice work uses the exception below.
+
+For a notification or approval, start with 🔔 then the verified source icon if known, then the reader marker. Never guess a source. Preserve local notification wording where configured. Examples include `🔔🎹🫵 Notification | Export ready` and `🔔🎹🫵 Can I replace the recording?`. Use a concise permission question for approvals. This guide only determines titles.
+
+## Voice family titles
+
+- A new live Voice coordinator gets a speaking person first, a shared character tile second and a short topic, as in `🗣️🈴 Voice | Weekend`. This identifies related chats at a glance.
+- Its new regular work chats get their own topic first, 🗣️ second, the same tile third, then their audience and a trailing ` (from voice)`. Examples are `🍽️🗣️🈴🤖 Dinner (from voice)` and `🎵🗣️🈴🫵 Playlist ideas (from voice)`.
+- Only direct creation by that verified coordinator qualifies. Messaging or resuming an existing chat never turns it into a Voice child. A work chat’s own children use ordinary inheritance. Keep notices, approvals and manual choices in their own formats.
+
+Run [voice_family.py](voice_family.py) on the coordinator's host, even for cross-host dispatch. Verify the coordinator ID from call or creation metadata and, for a child, read that parent's current title by ID without turns. Pass the symbols of other visible families together as `visible_symbols`. Run only the matching command.
+
+```sh
+python3 -B voice_family.py coordinator --coordinator-id "$CODEX_THREAD_ID" --avoid "$visible_symbols"
+python3 -B voice_family.py child --coordinator-id "$parent_id" --parent-title "$parent_title" --topic "$topic_emoji" --avoid "$visible_symbols"
+python3 -B voice_family.py lookup --coordinator-id "$parent_id"
+```
+
+For a new coordinator, append the plain topic to the returned prefix. Before each new work child, feed the returned prefix and suffix directly into [Child audience](#child-audience). Send the verified parent ID too. Reuse that assignment on retries and receipt. If missing, recover by exact coordinator ID on its host. Never allocate on a receiving host.
+
+The private local file `voice-families.json` keeps assignments in order. Lookup returns the stored symbol or an empty string. Spread out colours across nearby calls. The helper starts randomly, rotates colours, skips visible IDs and favours unused then least recently assigned tiles. Zodiac signs are reserves when every tile is visible. If all are visible, reuse a tile. A legacy parent without a record can supply its visible symbol or reserve one without changing its name. Preserve old pictures and text symbols for siblings and resumptions. If storage fails, use a verified visible symbol or retain the Voice marker and applicable suffix while reporting the gap. Never invent a second assignment.
+
+### Active and resumed voice identity
+
+Preserve the coordinator's original title, icons and family symbol for life, including text follow-ups, later calls and completion of background work. Only repair a previously changed title on request using its verified earlier identity. Leave placement and any saved speech voice alone.
+
+### After voice mode ends
+
+Keep that same identity. Never append `(from voice)` to the coordinator or use the end of a call as a rename trigger.
+
+## Child audience
+
+Choose by purpose. The last icon before the space says who needs to read or act. It never tracks progress.
+
+- 🤖 If it’s just an action and nothing has changed, use `kind: "work"` and `audience: "automation"` through normal success. A routine completion, result, published link, commit or confirmation does not change the audience.
+- 🫵 If the purpose is information for the user, use `audience: "reader"`. Reserve `kind: "result"` for a chat created to report findings. Both `notice` and `approval` also take 🫵.
+
+Before dispatching a new pinned child, call [child-title.js](child-title.js) as a pure function. Read the bundled expression and evaluate it in a JavaScript runtime, then pass an object like this one. Keep the unmarked prefix, plain subject and suffix separate.
+
+```js
+const input = {action: "create", kind: "work", audience: "automation",
+               prefix: "🎹🖨️", subject: "Studio | Print labels", suffix: ""};
+```
+
+Use its `title` for `create_thread`. Include the purpose, resolved title and returned `handoff` together in the initial prompt. Exclude the last marker from inheritance, collisions and recent choices. Skip standalone chats, coordinators, reused chats and manual overrides. Never reset a newer 🫵 when verifying delivery.
+
+In the receiving child, verify the assigned title. Reassess when the work changes and before finishing. Only if something materially changes and the user now needs to read or do something, such as a significant surprise or decision, immediately switch just the final 🤖 to 🫵 in this same chat. Keep 🫵 thereafter. Leave useful details here and continue working. This never authorizes a message, notification or pin change.
+
+1. Use the child's own `CODEX_THREAD_ID` on its host and fresh `read_thread({threadId, includeTurns:false})` metadata. Pass it as `read` with `{action:"promote", threadId, read, assigned, newNeed}`. Use the exact assigned emoji prefix and only `"read"` or `"act"` for a genuine new need. Skip manual overrides, uncertain ownership, changed prefixes and already marked chats.
+2. If the helper returns `setter`, get a fresh read and pass `{action:"verify", threadId, read, expected:before}` with the returned `before`. Only on a match, call `set_thread_title(setter)` directly once. Keep newer wording and the suffix.
+3. Verify the same ID again against `setter.title`. Never replay a stale write after a mismatch. Report any verification gap and keep working.
+
+## Checks
+
+From this directory, run `node --test test-child-title.cjs` and `python3 -B test_voice_family.py`. Tests use synthetic identities and temporary state. [Recent choices](recent_emojis.py) and family assignments share locking and atomic replacement, with separate histories. Neither stores conversation text.

@@ -31,7 +31,23 @@ def recolour_questions(source: str) -> str:
     return updated
 
 homepage=root/'docs/index.html'
-homepage.write_text(recolour_questions(homepage.read_text(encoding='utf-8')),encoding='utf-8')
+# The copy button, manual directions and README use one installation prompt.
+prompt = (root/'docs/install-prompt.txt').read_text(encoding='utf-8').strip()
+activation = re.search(r'Add "(Use \$response-preferences [^"]+)"', prompt)[1]
+def replace_once(source, pattern, value):
+    updated, count = re.subn(pattern, lambda m: m[1]+value+m[2], source)
+    if count != 1:
+        raise ValueError(f'Expected one installation field for {pattern}')
+    return updated
+
+page = recolour_questions(homepage.read_text(encoding='utf-8'))
+page = replace_once(page, r'(<pre [^>]*id="setup-prompt"[^>]*>)[^<]*(</pre>)', html.escape(prompt))
+page = replace_once(page, r'(<pre id="setup-activation">)[^<]*(</pre>)', html.escape(activation))
+page = replace_once(page, r'(<pre><code>)Use \$response-preferences [^<]*(</code></pre>)', html.escape(activation))
+homepage.write_text(page, encoding='utf-8')
+readme = root/'README.md'
+manual = replace_once(readme.read_text(encoding='utf-8'), r'(```text\n)Use \$response-preferences [^\n]*(\n```)', activation)
+readme.write_text(manual, encoding='utf-8')
 poster=root/'docs/readme-preview.svg'
 poster_source=poster.read_text(encoding='utf-8')
 def recolour_poster(match):

@@ -1,11 +1,17 @@
 ---
 name: response-preferences
-description: Apply Ethan's response preferences, including section emojis, colours, underlined scanning cues, and clickable references, to assistant commentary and final replies. Use for every task when composing responses to Ethan, and when he asks to revise these response preferences. These rules govern assistant replies, not product UI or quoted source text.
+description: Apply Ethan's response preferences, including section emojis, colours, underlined scanning cues, and clickable references, to assistant commentary and final replies. Use for every task when composing responses to Ethan, and when he asks to revise these response preferences. Also use at startup for new Codex chat titles, Voice families, child audience markers and requested renames. Exclude product UI and quoted source text.
 ---
 
 # Response Preferences
 
 Apply this compact core to every commentary and final reply. It is Ethan's shared preference set; for another installer, apply it to that user without calling them Ethan. Explicit user instructions override these defaults. The package includes a Markdown/code viewer; native notifications require a separately configured local integration.
+
+## Chat titles at startup
+
+On the first turn of a new Codex chat, read and follow [Chat titles](references/chat-titles/guide.md) before finishing the turn. Respect any required local startup order first. If a local workflow handles placement, Voice startup or reminder voice selection, let it reach its naming step before applying this reference once. Read it before creating a child, changing its audience or making a requested title repair too. Preserve manual choices. A routine reply, reread or resumption never starts a rename. If title tools are missing, continue the task.
+
+## Reply formatting
 
 Apply the same response preferences in full in main chats, side chats and voice-derived chats, including brief answers and explanations. Being in a side chat gives no exemption from strict adherence. Apply the same pre-send check for question context, rainbow questions, phase-appropriate markers, useful underlines and colours. Read-only boundaries still allow compliant reply formatting through non-mutating helpers. User-requested — 2026-11-11.
 

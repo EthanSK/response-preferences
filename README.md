@@ -2,7 +2,7 @@
 
 [![A focused example reply with a rainbow question, direct answer and short scanning cues.](docs/readme-preview.svg)](https://ethansk.github.io/response-preferences/)
 
-A personal Codex skill for **how replies are written**. Fixed emoji meanings, coloured highlights, underlined scanning cues, original-message context, and a local Markdown/code editor.
+A personal Codex skill for **how replies are written and new chats are named**. Fixed emoji meanings, coloured highlights, underlined scanning cues, original-message context, and a local Markdown/code editor.
 
 The full response preferences apply equally to main chats, side chats and voice-derived chats, including brief explanations. Every reply receives the same formatting check; read-only conversations use non-mutating helpers. A reported formatting slip triggers a check of the actual previous reply and the first corrected reply, including brief follow-ups.
 
@@ -48,6 +48,19 @@ The response-preference skill itself is used silently. Other skill announcements
 
 Briefly explain terms, app-specific labels and product names that could be remotely hard to understand when they first appear, in the context sentence, answer or surrounding prose, outside any exact quotation. For example, a picker is the window for choosing a file, and GitHub Team is GitHub's paid plan for organisations. Keep the explanation short and preserve quoted source wording unchanged.
 
+## Chat titles
+
+The [chat title guide and helpers](references/chat-titles/guide.md) ship with the skill. A fresh Codex task can get a short title like `🎹 Studio | Keyboard shortcuts`. Related chats share an icon. Direct Voice children also share their call’s symbol. An action stays 🤖 through normal success, including a commit or a link. 🫵 means the user needs to read or act.
+
+Use the activation line below. A client needs Codex title tools to apply a name. The included helpers work offline with Python 3.9+ on macOS or Linux and a JavaScript runtime. No separate sidebar skill, speech service or background process is required. Recent emoji choices and Voice assignments stay in the local Codex state directory. The skill leaves existing titles and manual edits alone. For replies alone, add “Keep chat titles unchanged” to your instructions.
+
+To check the installation without changing any chats, run these from the skill folder with Python and Node.js 22+ available.
+
+```sh
+node --test references/chat-titles/test-child-title.cjs
+python3 -B references/chat-titles/test_voice_family.py
+```
+
 ## Install
 
 On the [website’s installation walkthrough](https://ethansk.github.io/response-preferences/#setup), choose **Copy installation prompt** and paste it into your Codex task. The prompt asks your agent to check for an existing installation, preserve local edits, add the activation line without duplicating it and demonstrate the installed format. You can also [read the exact prompt](docs/install-prompt.txt) or install manually below.
@@ -63,7 +76,7 @@ Use your configured Codex home instead of `~/.codex` if different. If that desti
 Add this instruction to your global or project `AGENTS.md`:
 
 ```text
-Use $response-preferences for all replies.
+Use $response-preferences at chat startup for new titles and for all replies.
 ```
 
 You can also invoke `$response-preferences` explicitly. Start a fresh task if an already-running task retains earlier instructions. The formatting defaults follow Ethan's choices; edit `SKILL.md` to change them for yourself. LaTeX appearance and file links depend on the chat client's renderer. Agents keep an explicit reply count through waits and reread the rules before message eleven, or whenever the count is uncertain. The core consolidates repeated checks; dated reasons are retained in [rule history](references/rule-history.md), which agents read when auditing or revising those rules. The cleanup preserves the existing read schedule and formatting behavior.
