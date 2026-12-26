@@ -17,10 +17,10 @@ function demo(mobile=false,projectFetch){
  dom.window.eval(readFileSync('docs/window.js','utf8'));
  return dom;
 }
-test('the first underline carries the opening answer and any condition that changes it',()=>{
+test('the first useful cue can be the opening answer or follow a plain lead-in',()=>{
  const dom=demo(),d=dom.window.document;
  try {
-  // Check the actual examples Ethan might skim. A later underline cannot rescue a missed opening.
+  // Ethan skims for meaning. The position of the first word alone does not earn emphasis.
   for(const [question,cue] of [
    ['home-latex','No'],
    ['home-unknown','Not yet'],
@@ -33,6 +33,11 @@ test('the first underline carries the opening answer and any condition that chan
    assert.equal(first.textContent,cue,question);
    assert.ok(answer.textContent.replace(/^⮑\s*/,'').startsWith(cue),question);
   }
+  const plan=d.querySelector('#home-plan + .assistant [data-kind="answer"]');
+  const cue=plan.querySelector('u');
+  assert.equal(cue.textContent,'check written delivery separately from speech');
+  assert.equal(cue.previousSibling.nodeType,dom.window.Node.TEXT_NODE);
+  assert.equal(cue.previousSibling.textContent.trim(),'I’d');
  } finally {dom.window.close();}
 });
 test('conversation navigation, meanings and focus filters preserve the reply',()=>{

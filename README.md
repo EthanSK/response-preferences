@@ -126,7 +126,7 @@ Projects can list additional user-approved emoji meanings in their existing inst
 
 ## Underlines for scanning
 
-Often the first word or phrase is all you need to read. In progress updates and final replies, underline the opening answer itself. “Yes” can stand alone. If the answer is “Only when docked”, keep that whole condition together. Skip greetings and filler.
+Often the first word or phrase is all you need to read. In progress updates and final replies, give it the same test as any other phrase. Would it help someone reading just the underlines? Usually it will. “Yes” can stand alone, “Only when docked” needs its condition, and “I’d” can stay plain when the recommendation comes next.
 
 Underlining is required in substantive replies, including commentary and short explanations. Before sending, inspect the actual explanatory body; if it has no useful underlined cues, revise it. Bold, colour, rainbow questions, links, headings and footer cues do not substitute for underlining the answer. Choose the cues by meaning, preserve conditions and uncertainty, and retain explicit exact-output exceptions.
 

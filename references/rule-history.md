@@ -97,7 +97,7 @@ Self-improved — 2026-10-25: include numerical result summaries in the bold-wor
 
 ## Reply coverage and scanning
 
-User-requested — 2026-12-26: “Often the first word or phrase is all I need to read, but often it doesn't get underlined.” The earlier body check could pass with a plain opening answer and a useful cue later. The demo also overgeneralised from isolated nouns to all one-word cues. A single word can give the full answer. Check whether reading the opening underline alone changes the meaning.
+User-requested — 2026-12-26: “Often the first word or phrase is all I need to read, but often it doesn't get underlined.” The earlier body check could pass with a plain opening answer and a useful cue later. The demo also overgeneralised from isolated nouns to all one-word cues. A single word can give the full answer. Ethan clarified “only if it fits the rule for underlining, which it usually does.” The earlier wording made the opening sound compulsory. The usual test is what the underlines tell someone skimming the answer.
 
 Self-improved — 2026-11-09: a Realivy announcement omitted its purpose cue despite the general commentary check (Codex task: `01a17dae-b7d0-7f51-9c76-a88fe960534d`).
 

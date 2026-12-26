@@ -10,6 +10,8 @@ Put the brief, self-contained 👉 takeaway or 🫵 next action near the end of 
 
 Important bold wording also gets an underline on the same words. For example: \(\underline{\textsf{\textbf{Neither automatically wins}}}\). Bold alone is not a scanning cue; keep expressions short so the surrounding sentence wraps.
 
+The opening word or phrase usually helps someone skimming. Use the same judgment throughout. For example, I’d \(\underline{\textsf{check the backup first}}\). The advice starts after “I’d”.
+
 Assume the reader will \(\underline{\textsf{skip text without underlining}}\). Put useful cues throughout substantial explanations and lists, so \(\underline{\textsf{the cues alone explain what matters}}\), including the result, alternatives, caveats and next action. Even a one-sentence wait update needs \(\underline{\textsf{a cue naming the wait or next action}}\). The agent chooses the density; an underlined heading does not make a long unmarked explanation skimmable.
 
 Merge the same request repeated in Agent Flow’s editable opening and XML before choosing answer blocks; answer each real ask once. Keep any opening-only edits, extra details and later corrections. Use several small answers when there are genuinely distinct asks, each with its own visible rainbow question and enlarged answer arrow. Brief permission follow-ups during ongoing work keep this same context, question and answer structure. For example:
