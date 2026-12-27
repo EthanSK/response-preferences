@@ -127,3 +127,18 @@ test('skip non-children, never decorate an already marked prefix or copy it to t
   assert.throws(()=>create({prefix:'🥁',audience:'done'}));
   assert.throws(()=>create({prefix:'🖥️',subject:'Setup (from voice)',suffix:' (from voice)'}));
 });
+
+test('a later project promotion overrides the original Voice assignment', () => {
+  const standalone = read('🎹 Studio (from voice)');
+  for (const audience of ['🤖', '🫵']) {
+    const assigned = '🎹🗣️🈴' + audience;
+    const old = assigned + ' Studio | MIDI (from voice)';
+    assert.equal(verify(old, standalone), false);
+    for (const newNeed of ['read', 'act']) {
+      const result = promote(assigned, standalone, {newNeed});
+      assert.ok(result.skip);
+      assert.equal(result.setter, undefined);
+    }
+  }
+  assert.equal(verify('🎹 Studio (from voice)', standalone), true);
+});
