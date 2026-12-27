@@ -1,7 +1,9 @@
 <!-- Generated from the chat title source. Do not edit this distribution. -->
 # Chat titles
 
-Use these defaults for new Codex chats. Explicit choices win, including manual edits, an exact title or a request for no emoji. Keep supplied wording and any meaningful suffix. Add a relevant icon unless the user has chosen one or wants none. Preserve an exact literal title as given. Leave existing chats alone on resumption or topic changes. Never bulk rename.
+Use these rules for new Codex chats and requested renames. Before renaming yourself or another chat, reread this guide and check the current full title. A title should always have an emoji unless the user explicitly asks to omit it. Preserve manual choices and leave existing chats alone on resumption or topic changes. Never bulk rename.
+
+“Just the name” shortens the subject. Keep the user’s wording, the relevant topic emoji and any required family, audience and suffix. If the emoji is missing, restore the verified original or choose one under the rules below. For example, renaming `🎹 Studio | Keyboard shortcuts` to “just Studio” gives `🎹 Studio`. Only an explicit request for no emoji or for the entire title verbatim, including its formatting, overrides the normal format.
 
 Run the commands below from **the directory containing this guide**. The Python helpers use Python 3.9+ on macOS or Linux. They keep only local choices under `$CODEX_HOME/state` (default `~/.codex/state`), outside this package. No helper can create, rename, pin or message a chat. If tools, identity, permissions or storage are unavailable, keep existing names, report the specific gap and continue the work. Never infer permission to create a chat from its naming rules.
 

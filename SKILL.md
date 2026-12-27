@@ -9,7 +9,7 @@ Apply this compact core to every commentary and final reply. It is Ethan's share
 
 ## Chat titles at startup
 
-On the first turn of a new Codex chat, read and follow [Chat titles](references/chat-titles/guide.md) before finishing the turn. Respect any required local startup order first. If a local workflow handles placement, Voice startup or reminder voice selection, let it reach its naming step before applying this reference once. Read it before creating a child, changing its audience or making a requested title repair too. Preserve manual choices. A routine reply, reread or resumption never starts a rename. If title tools are missing, continue the task.
+On the first turn of a new Codex chat, read and follow [Chat titles](references/chat-titles/guide.md) before finishing the turn. Respect any required local startup order first. If a local workflow handles placement, Voice startup or reminder voice selection, let it reach its naming step before applying this reference once. Reread it before creating a child, changing its audience or renaming yourself or another chat, including requests to shorten or repair a title. Preserve manual choices. A routine reply, reread or resumption never starts a rename. If title tools are missing, continue the task.
 
 ## Reply formatting
 
