@@ -473,3 +473,15 @@ test('an unavailable project directory keeps the setup destination accessible',a
  assert(d.querySelector('#ethan-setup a[href="https://ethansk.github.io/ethan-setup/"]'));
  dom.window.close();
 });
+
+test('the shared footer survives rebuilding the demo composer',()=>{
+ for(const mobile of [true,false]){
+  const dom=demo(mobile), doc=dom.window.document;
+  try {
+   const nav=doc.querySelector('.composer-note nav[data-ethan-links]');
+   assert.ok(nav.querySelector('template').content.querySelector('a [data-label]'));
+   assert.ok(nav.querySelector('a[href]'));
+   assert.equal(doc.querySelectorAll('script[src$="/agentic-system/footer.js"]').length,1);
+  } finally { dom.window.close(); }
+ }
+});
