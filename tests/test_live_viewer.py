@@ -29,6 +29,54 @@ class LiveViewerTests(unittest.TestCase):
         self.assertEqual(health.call_args_list[1].kwargs, {'timeout': 5})
         run.assert_not_called(); popen.assert_not_called()
 
+    def test_macos_viewer_migrates_background_job_once_even_after_login(self):
+        with patch.object(live, 'STATE', self.state), patch.object(live.sys, 'platform', 'darwin'), \
+             patch.object(live, 'viewer_plist', return_value=self.root / 'test.plist'), \
+             patch.object(live, 'health', return_value=self.matching_health()), \
+             patch.object(live.subprocess, 'run') as run:
+            run.return_value.returncode = 0
+            plist = live.viewer_plist()
+            plist.write_bytes(live.plistlib.dumps({'Label': live.LABEL, 'ProcessType': 'Background',
+                                                   'ProgramArguments': ['python', str(Path(live.__file__).resolve()), '--serve']}))
+            live.ensure_server()
+            self.assertEqual([c.args[0][1] for c in run.call_args_list], ['print', 'bootout', 'bootstrap'])
+            bootout = run.call_args_list[1]
+            self.assertEqual(bootout.args[0][2:], ['--wait', 'gui/' + str(live.os.getuid()) + '/' + live.LABEL])
+            self.assertGreater(bootout.kwargs['timeout'], 0)
+            config = live.plistlib.loads(plist.read_bytes())
+            self.assertEqual(config['ProcessType'], 'Interactive')
+            self.assertEqual(config['ProgramArguments'][-2:], [str(Path(live.__file__).resolve()), '--serve'])
+            run.reset_mock()
+            live.ensure_server()
+            run.assert_not_called()
+            live.start_macos_viewer(config['ProgramArguments'])
+            self.assertEqual([c.args[0][1] for c in run.call_args_list], ['print', 'kickstart'])
+
+    def test_macos_viewer_does_not_replace_another_installation(self):
+        plist = live.viewer_plist()
+        previous = live.plistlib.dumps({'Label': live.LABEL, 'ProgramArguments': ['python', '/another', '--serve']})
+        plist.write_bytes(previous)
+        with patch.object(live.subprocess, 'run') as run:
+            run.return_value.returncode = 0
+            with self.assertRaisesRegex(RuntimeError, 'does not match'):
+                live.start_macos_viewer(['python', 'live-viewer.py', '--serve'])
+        self.assertEqual(plist.read_bytes(), previous)
+        self.assertEqual([c.args[0][1] for c in run.call_args_list], ['print'])
+
+    def test_macos_viewer_restores_old_job_if_new_definition_is_rejected(self):
+        plist = self.root / 'test.plist'
+        old = live.plistlib.dumps({'Label': live.LABEL, 'ProcessType': 'Background',
+                                   'ProgramArguments': ['python', 'live-viewer.py', '--serve']})
+        plist.write_bytes(old)
+        ok = live.subprocess.CompletedProcess([], 0)
+        error = live.subprocess.CalledProcessError(5, 'bootstrap')
+        with patch.object(live, 'viewer_plist', return_value=plist), \
+             patch.object(live.subprocess, 'run', side_effect=[ok, ok, error, ok]) as run:
+            with self.assertRaises(live.subprocess.CalledProcessError):
+                live.start_macos_viewer(['python', 'live-viewer.py', '--serve'])
+        self.assertEqual(plist.read_bytes(), old)
+        self.assertEqual([c.args[0][1] for c in run.call_args_list], ['print', 'bootout', 'bootstrap', 'bootstrap'])
+
     def test_repeated_health_timeouts_leave_the_existing_service_untouched(self):
         with patch.object(live, 'STATE', self.state), patch.object(live, 'health', side_effect=TimeoutError()), \
              patch.object(live.subprocess, 'run') as run, patch.object(live.subprocess, 'Popen') as popen:
@@ -67,6 +115,9 @@ class LiveViewerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
+        viewer_path = patch.object(live, 'viewer_plist', return_value=self.root / 'test.plist')
+        viewer_path.start()
+        self.addCleanup(viewer_path.stop)
         self.state = self.root / 'state'
         self.file = self.root / 'original.md'
         self.file.write_text('# Original\n')

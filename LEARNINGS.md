@@ -4,6 +4,10 @@
 
 Use a compact inline Details disclosure for capture metadata. Display archived interpretation guidance and response preferences in their own fold-outs below the timeline, from the same Markdown archive that Source and the agent read. A guide's sample XML belongs to the guide body. Verified both controls by opening them in the live Chrome viewer.
 
+## Separate viewer startup from file loading — 2026-12-28
+
+Self-improved — The white Agent Flow launcher can wait for the shared page before its file retry code starts. Compare the browser's first navigation with a simultaneous direct health check. The same page took roughly four times as long at background priority in a paired macOS test. A later fast response alone cannot explain a previous timeout. Check the loaded launchd job as well as the plist after a settings change. A kickstart alone keeps the old job definition. Wait for the old job to finish unloading before bootstrap. Without that, the replacement can fail with an input/output error.
+
 ## Wrap long viewer lines by default — 2026-11-13
 
 Plain-text files open in Edit, which uses CodeMirror. Preview renders the same source in a preformatted block. Enable CodeMirror line wrapping and use `pre-wrap` with `overflow-wrap: anywhere` for preview blocks. Both preserve the original newlines and indentation, including when a long path must break within a word. User-requested default.

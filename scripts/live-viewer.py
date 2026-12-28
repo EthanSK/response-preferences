@@ -258,6 +258,59 @@ def health(timeout=1):
     except ConnectionRefusedError: return None
 
 
+def viewer_plist():
+    return Path.home() / 'Library/LaunchAgents' / (LABEL + '.plist')
+
+
+def start_macos_viewer(command):
+    # Agent Flow waits for this HTTP response before its viewer can even run
+    # the file-read timeout. This serves interactive opens, not batch work.
+    plist = viewer_plist()
+    plist.parent.mkdir(exist_ok=True, parents=True)
+    config = {'Label': LABEL, 'ProgramArguments': command, 'RunAtLoad': True, 'KeepAlive': True,
+              'ProcessType': 'Interactive', 'EnvironmentVariables': {'CODEX_HOME': str(STATE.parent.parent)},
+              'StandardOutPath': '/dev/null', 'StandardErrorPath': '/dev/null'}
+    domain = 'gui/' + str(os.getuid())
+    job = domain + '/' + LABEL
+    loaded = subprocess.run(['launchctl', 'print', job], stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL).returncode == 0
+    previous = plist.read_bytes() if plist.exists() else None
+    old = plistlib.loads(previous) if previous else {}
+    if (loaded or previous) and (old.get('Label') != LABEL or old.get('ProgramArguments', [])[1:] != command[1:]):
+        raise RuntimeError('Existing LaunchAgent does not match this viewer.')
+    if loaded and old == config:
+        subprocess.run(['launchctl', 'kickstart', '-k', job], check=True, stdout=subprocess.DEVNULL)
+        return
+
+    # kickstart reuses the loaded job settings. Reload the definition on an
+    # upgrade and keep the prior installation recoverable if launchd refuses it.
+    def install(contents):
+        fd, tmp = tempfile.mkstemp(dir=plist.parent)
+        try:
+            with os.fdopen(fd, 'wb') as out:
+                out.write(contents)
+            os.replace(tmp, plist)
+        finally:
+            if os.path.exists(tmp): os.unlink(tmp)
+
+    install(plistlib.dumps(config))
+    removed = False
+    try:
+        if loaded:
+            # A plain bootout returns before removal. An immediate bootstrap
+            # can then fail with EIO even for a valid plist.
+            subprocess.run(['launchctl', 'bootout', '--wait', job], check=True,
+                           stdout=subprocess.DEVNULL, timeout=20)
+            removed = True
+        subprocess.run(['launchctl', 'bootstrap', domain, str(plist)], check=True, stdout=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as error:
+        if previous:
+            install(previous)
+            if removed or isinstance(error, subprocess.TimeoutExpired):
+                subprocess.run(['launchctl', 'bootstrap', domain, str(plist)], check=True, stdout=subprocess.DEVNULL)
+        raise
+
+
 def ensure_server():
     # A slow response is not proof of a dead service. Serialize startup so concurrent
     # links cannot kill each other's server. Found by GPT-6.1 Sol and Claude Opus 5.5;
@@ -273,7 +326,10 @@ def ensure_server():
         if running:
             if running.get('service') != LABEL or running.get('root') != str(ROOT):
                 raise RuntimeError('Viewer port is owned by another service.')
-            if running.get('revision') == expected: return
+            if running.get('revision') == expected:
+                # A login can start new Python code using the previous launch settings.
+                if sys.platform != 'darwin' or not viewer_plist().exists(): return
+                if plistlib.loads(viewer_plist().read_bytes()).get('ProcessType') != 'Background': return
         interpreter = sys.executable
         # A user LaunchAgent has no interactive shell/pyenv setup. Prefer a stable
         # Homebrew entrypoint only when it is this exact tested interpreter.
@@ -282,14 +338,7 @@ def ensure_server():
                 interpreter = candidate; break
         command = [interpreter, str(Path(__file__).resolve()), '--serve']
         if sys.platform == 'darwin':
-            folder = Path.home() / 'Library/LaunchAgents'; folder.mkdir(exist_ok=True)
-            plist = folder / (LABEL + '.plist')
-            config = {'Label': LABEL, 'ProgramArguments': command, 'RunAtLoad': True, 'KeepAlive': True, 'ProcessType': 'Background', 'EnvironmentVariables': {'CODEX_HOME': str(STATE.parent.parent)}, 'StandardOutPath': '/dev/null', 'StandardErrorPath': '/dev/null'}
-            plist.write_bytes(plistlib.dumps(config))
-            domain = 'gui/' + str(os.getuid())
-            probe = subprocess.run(['launchctl', 'print', domain + '/' + LABEL], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if probe.returncode: subprocess.run(['launchctl', 'bootstrap', domain, str(plist)], check=True, stdout=subprocess.DEVNULL)
-            else: subprocess.run(['launchctl', 'kickstart', '-k', domain + '/' + LABEL], check=True, stdout=subprocess.DEVNULL)
+            start_macos_viewer(command)
         else:
             if running: raise RuntimeError('Restart the existing viewer service after updating it.')
             subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
