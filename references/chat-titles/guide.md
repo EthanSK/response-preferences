@@ -89,6 +89,16 @@ In the receiving child, check for a later [project promotion](#promoting-a-voice
 2. If the helper returns `setter`, get a fresh read and pass `{action:"verify", threadId, read, expected:before}` with the returned `before`. Only on a match, call `set_thread_title(setter)` directly once. Keep newer wording and the suffix.
 3. Verify the same ID again against `setter.title`. Never replay a stale write after a mismatch. Report any verification gap and keep working.
 
+### Keep outstanding items in the latest reply
+
+If 🫵 is in the chat title, there must be a corresponding 🫵 at the bottom of the actual reply, beside exactly what is outstanding for the user to read, decide or do. Apply this to every user-facing reply in that chat, including progress updates, follow-ups and non-Voice chats. 👉 is an information marker and does not replace the title's 🫵. Put the cue near the end of the main content, before model, task and other required footers.
+
+Design that cue for “if it's been a while and I come back, I know what's going on.” Give enough context to understand the current result and the exact next action without scrolling up. Name the subject, say what depends on the action and include a link when needed. “The sweep remains incomplete”, “see above” or a generic status does not tell the user what to do. The emoji language should make their part quick to find.
+
+Carry the item forward only while it remains relevant and outstanding. Check for answers, actions or acknowledgement already given, including in Voice; an earlier post alone does not prove the user read it. Distinguish work the agent can continue from a real user decision or manual check. When nothing needs the user now, say so explicitly beside 🫵 and explain who has the next step. Do not invent an action to justify the marker. Check whether the title still has a genuine reader purpose and whether the completed chat can be unpinned under the cleanup rules; preserve explicit title choices and ongoing work.
+
+A 🫵 title without this matching bottom cue, or a cue that leaves the user unable to tell what is outstanding, is a mismatch to correct before sending. This belongs in the current reply, not another chat or notification. User-requested — 2026-12-29.
+
 ## Checks
 
 From this directory, run `node --test test-child-title.cjs` and `python3 -B test_voice_family.py`. Tests use synthetic identities and temporary state. [Recent choices](recent_emojis.py) and family assignments share locking and atomic replacement, with separate histories. Neither stores conversation text.
