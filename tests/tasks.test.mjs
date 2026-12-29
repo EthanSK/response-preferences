@@ -9,7 +9,7 @@ test('task summary and earlier updates expand independently and restore without 
 from scripts.tasks import update,history,fragment
 rows=update([], [['pdf','open',0,'Earlier evidence','Report']], 'one','Example')
 update(rows, [['pdf','done',9,'Four pages verified']], 'two','Example')
-print(fragment(history(rows)))
+print(fragment(history(rows), 'Model: Other · high effort · Fast speed'))
 `], {encoding:'utf8'});
   const saves = [];
   const dom = new JSDOM(fragment, {runScripts:'dangerously', beforeParse(window) {
@@ -19,6 +19,10 @@ print(fragment(history(rows)))
   const root = document.querySelector('details');
   const history = root.querySelector('details');
   assert.equal(root.open, false);
+  const summary = root.querySelector(':scope > summary');
+  assert.equal(summary.querySelector('.answer-model').textContent, 'Model: Other · high effort · Fast speed');
+  assert.match(summary.querySelector('.task-count').textContent, /Tasks · 1 of 1 done/);
+  assert.equal(document.querySelectorAll('.answer-model').length, 1);
   const click = async element => {
     element.click();
     await new Promise(resolve => setTimeout(resolve, 5));
@@ -44,7 +48,8 @@ print(fragment(history(rows)))
 
 test('public task example opens without a script or real chat history',()=>{
   const dom=new JSDOM(readFileSync('docs/index.html','utf8'));
-  const summary=[...dom.window.document.querySelectorAll('summary')].find(s=>s.textContent.startsWith('Tasks ·'));
+  const summary=dom.window.document.querySelector('#reply-tasks > summary');
+  assert.match(summary.textContent, /^Model: .* speed Tasks · 1 of 2 done/);
   summary.click();
   assert(summary.parentElement.open);
   assert.match(summary.parentElement.textContent,/Pending/);

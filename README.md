@@ -50,7 +50,7 @@ Briefly explain terms, app-specific labels and product names that could be remot
 
 ## Expandable task list
 
-When requests pile up, [one checklist](references/tasks.md) follows the conversation. Expand the summary in a supported Codex final to see what changed. Progress links open the current list in the local viewer. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
+When requests pile up, [one checklist](references/tasks.md) follows the conversation. Tasks sits beside the model, effort and speed when there’s room. Expand that row in a supported Codex final to see what changed. Progress links open the current list in the local viewer. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
 
 ## Chat titles
 

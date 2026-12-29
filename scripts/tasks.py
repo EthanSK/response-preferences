@@ -125,7 +125,10 @@ def markdown(groups):
     return '\n\n'.join(lines) + '\n'
 
 
-def fragment(groups):
+def fragment(groups, model_line='Model: unverified'):
+    # The answer can come from a different model than the last task certificate.
+    if not re.fullmatch(r'Model: [^\r\n]+', model_line) or not model_line[7:].strip():
+        raise ValueError('Supply the verified model line for this reply.')
     # Keep one full-width summary. Earlier evidence stays behind each row,
     # so a user checking every second or third message can see the changes.
     items = []
@@ -153,15 +156,19 @@ def fragment(groups):
     counts = summary([g[-1] for g in groups]).split(' · ', 1)[1].replace(' remaining',' left')
     template = template.replace('{{percent}}', percent)
     updated = max(g[-1]['at'] for g in groups)[:19].replace('T', ' ')
-    return template.replace('{{counts}}', counts).replace('{{at}}', updated).replace('{{items}}', ''.join(items))
+    return (template.replace('{{counts}}', counts).replace('{{at}}', updated)
+            .replace('{{model}}', html.escape(model_line)).replace('{{items}}', ''.join(items)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update', action='store_true', help='Read a JSON array of changes on stdin')
     parser.add_argument('--inline', type=Path, help='Write a new final reply fragment in the current visualization directory')
+    parser.add_argument('--model-line', help='Verified plain-text Model: line for this answer')
     parser.add_argument('--link', action='store_true', help='Open the current projection in the local viewer')
     args = parser.parse_args()
+    if bool(args.inline) != bool(args.model_line):
+        parser.error('Use --inline and --model-line together')
     thread = str(UUID(os.environ['CODEX_THREAD_ID']))
     home = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex'))
     folder = home / 'state' / 'response-tasks' / thread
@@ -189,7 +196,7 @@ def main():
             target = args.inline
             if target.parent.resolve().name != thread or not re.fullmatch(r'[a-z0-9-]+\.html', target.name):
                 raise ValueError('Use the current thread’s visualization folder and a lowercase HTML filename')
-            content = fragment(groups)
+            content = fragment(groups, args.model_line)
             if len(content.encode()) >= 1_000_000:
                 raise ValueError('Use the local viewer for this large history')
             with target.open('x', encoding='utf-8') as output:

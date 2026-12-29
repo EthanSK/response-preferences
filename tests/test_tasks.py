@@ -39,6 +39,16 @@ class TaskTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tasks.update([], [['one',state,score,note,'title']], 'turn',model)
 
+    def test_answer_line_is_separate_from_task_attribution(self):
+        groups = tasks.history(tasks.update([], [['one','done',9,'Checked','Export']], 't1','Worker'))
+        view = tasks.fragment(groups, 'Model: <Other> · high effort · Fast speed')
+        self.assertIn('Model: &lt;Other&gt;', view)
+        self.assertIn('I, Worker,', view)
+        self.assertEqual(view.count('Model:'), 1)
+        for line in ('', 'Model: ', 'Model: Example\nsecond line'):
+            with self.assertRaises(ValueError):
+                tasks.fragment(groups, line)
+
     def test_inert_display(self):
         rows = tasks.update([], [['one','open',0,'[x](file:///secret)','</details><script>bad()</script>']],None,None)
         self.assertNotIn('<script>bad', tasks.fragment(tasks.history(rows)))
