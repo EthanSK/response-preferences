@@ -77,6 +77,12 @@ The table below does not move the return arrow onto its own line:
 
 Use a separate section marker only when the purpose changes. Supporting blocks alone do not require a standalone return arrow.
 
+## Original intent after a handoff
+
+Run `python3 scripts/check-reply.py /absolute/reply.md` on the entire corrected desktop draft. The default final check expects a direct answer, including results relayed from another chat. Use `--commentary` for work updates and `--notice-only` only for unsolicited notices with no user request to answer. A direct answer in either still needs its own quote. Keep exact formats and remote-phone replies outside this desktop check.
+
+Try “Please add an expandable list” sent through another chat with instructions to report back briefly. The reminder should say “Please add an expandable list”. “Report back briefly”, “Task completed” and a made-up question all fail the meaning check. Remove the entire opening block, just the rainbow line, just the context, the quoted spacer, or the second answer’s reminder. Each should fail. Check that a genuine status-only update still works. The checker cannot tell whose words the quote contains or spot an entire second request dropped from a draft. Match each original ask to its visible answer by hand.
+
 ## Annotation context and short reminder
 
 Repeat the rainbow check in a read-only side conversation with an Agent Flow full prompt: each distinct answer gets a visible rainbow question based on its authored words immediately above an enlarged ⮑. Run the documented standard-input helper with an explicit offset and verify the shared counter remains unchanged; source tracing and formatting must not mutate the main workspace. User-requested — 2026-10-27.

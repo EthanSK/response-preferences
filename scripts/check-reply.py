@@ -163,6 +163,49 @@ def leading_marker(line):
     return MARKER.match(line) or PLAIN_MARKER.match(line)
 
 
+def direct_reply_errors(text, require_answer=True):
+    """Check the desktop draft even if the whole response block was omitted."""
+    # A handoff can be phrased as a command. A success tick alone used to
+    # pass because there was no arrow to trigger the quote check. — GPT-6.3 Astra
+    errors = []
+    found = False
+    fence = None
+    lines = text.splitlines()
+    for index, raw in enumerate(lines):
+        line = raw.lstrip()
+        boundary = re.match(r'(`{3,}|~{3,})', line)
+        if boundary:
+            token = boundary[1]
+            if not fence:
+                fence = token
+            elif token[0] == fence[0] and len(token) >= len(fence):
+                fence = None
+            continue
+        marker = leading_marker(line)
+        if fence or not marker or marker[2] != '⮑':
+            continue
+        found = True
+        end = index
+        while end and not lines[end-1].strip():
+            end -= 1
+        start = end
+        while start and lines[start-1].lstrip().startswith('>'):
+            start -= 1
+        quote = [part.lstrip()[1:].strip() for part in lines[start:end]]
+        if len(quote) < 3 or not re.fullmatch(r'\*\*In response to:\*\*\s+\S.*', quote[0]) or quote[1]:
+            errors.append(f'Line {index+1}: Put the In response to sentence, bare > and rainbow request in one continuous quote.')
+            continue
+        # Count the helper's actual coloured math, never an inline code sample.
+        request = ' '.join(quote[2:])
+        math = INLINE_MATH.findall(INLINE_CODE.sub('', request))
+        if not any(rainbow_quotes.is_rainbow_colour(colour)
+                   for expression in math for colour in COLOUR_COMMAND.findall(expression)):
+            errors.append(f'Line {index+1}: Include the visible rainbow reminder of the original request.')
+    if require_answer and not found:
+        errors.append('Missing direct answer. Include the original request in a rainbow quote with In response to and an enlarged ⮑, even for a brief completion after a handoff.')
+    return errors
+
+
 def annotation_errors(text, require_context=False):
     """Check the full context layout only when the caller explicitly requests it."""
     if not require_context:
@@ -421,6 +464,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reply', type=Path)
     parser.add_argument('--commentary', action='store_true', help='Check a work update: plain normal-size markers except an enlarged ⮑ answer, no attention fingers, and no About or Questions coverage footers.')
+    parser.add_argument('--notice-only', action='store_true', help='Unsolicited notice with no user request to answer. A handoff result is a direct answer.')
+
     parser.add_argument('--skip-path-check', action='store_true', help='For portable fixtures only; real replies must verify destinations.')
     parser.add_argument('--approved-project-marker', action='append', default=[], help='Exact symbol already approved by the user for this project; repeat for each mapping.')
     parser.add_argument('--hover-context', action='append', default=[], help='Exact user-approved hover-only destination; real file links remain checked.')
@@ -434,5 +479,7 @@ if __name__ == '__main__':
         print('\n'.join(errors) if errors else 'Claude render check passed. Meaning and visual appearance still need review.')
         raise SystemExit(bool(errors))
     errors = check(text, not args.skip_path_check, args.approved_project_marker, require_pointer=not args.commentary, commentary=args.commentary, hover_contexts=args.hover_context, require_annotation_context=args.require_annotation_context, require_question_coverage=args.require_question_coverage)
+    errors.extend(direct_reply_errors(text, require_answer=not (args.commentary or args.notice_only)))
+
     print('\n'.join(errors) if errors else 'Reply structure passed. Meaning, coverage and visual appearance still need review.')
     raise SystemExit(bool(errors))

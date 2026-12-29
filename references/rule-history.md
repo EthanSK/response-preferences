@@ -121,6 +121,8 @@ Self-improved — 2026-11-10: a completed-review recap used the active-review ma
 
 Self-improved — 2026-11-16: a direct answer inside working commentary missed its question context (Codex task: `01a1e200-27c7-7ba2-8d16-b19d85aba01b`).
 
+User correction — 2026-12-29. A requested implementation arrived via another chat. The answer opened with a success marker and omitted the entire original-intent block. The old default diagnostic accepted the reply because there was no arrow to inspect. Check from the original request even when it is an imperative. See [handoff regression checks](verification.md#original-intent-after-a-handoff).
+
 ## Links and formatting
 
 Self-improved — 2026-12-24: a progress update included a temporary document ID. The [viewer check](viewer.md#check-custom-viewers-before-linking) now requires the verified result before drafting the link.

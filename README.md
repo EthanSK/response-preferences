@@ -225,6 +225,8 @@ The bundled checker remains available when diagnosing a tricky expression or mai
 python3 ~/.codex/skills/response-preferences/scripts/check-reply.py /absolute/reply.md
 ```
 
+Results sent through another chat keep your original request in the rainbow quote. The default desktop check catches a missing answer block even if the reply starts with a green tick. Use `--commentary` for progress or `--notice-only` for an unsolicited notice with no user request. Each direct answer still needs its own quote.
+
 It checks mechanical syntax and some structural rules. It is not a required action before every reply, nor proof that the app rendered the message correctly. The earlier brace error was caught by the checker when tested later; the assistant had not checked that outgoing reply. The skill therefore reduces the amount of LaTeX the agent writes rather than depending on a check it might skip. See [verification and coverage](references/verification.md).
 
 In the Claude desktop app, add `--claude-render` to check only whether each expression will render there. Claude shows an expression as raw text when it runs over 200 characters, contains `$` even escaped as `\$`, or touches the preceding word. Write a price inside an expression as `\textdollar{}500` there, and generate rainbow reminders with `rainbow-quote.py --claude`.

@@ -13,6 +13,8 @@ On the first turn of a new Codex chat, read and follow [Chat titles](references/
 
 ## Reply formatting
 
+**Start from the user’s original intent, even when another chat sent the work.** A result answering “please do this” is a direct answer. This includes a new child, a forwarded request, a Voice handoff, an automation-labelled chat and a short completion or blocker. Recover the user’s original words from the handoff, supplied prompt or source conversation as needed. Before drafting the result, build the [context and rainbow quote](#visible-questions-above-answers-optional-hover-context) for that request. Keep requests as requests and questions as questions. The dispatch instructions, title and status are not the user’s words. User correction — 2026-12-29.
+
 Apply the same response preferences in full in main chats, side chats and voice-derived chats, including brief answers and explanations. Being in a side chat gives no exemption from strict adherence. Apply the same pre-send check for question context, rainbow questions, phase-appropriate markers, useful underlines and colours. Read-only boundaries still allow compliant reply formatting through non-mutating helpers. User-requested — 2026-11-11.
 
 **Underlining is required in substantive replies.** Ethan reported that newer models followed the other response preferences while omitting every underline. Before sending any commentary or final reply, inspect the actual explanatory body for useful `\(\underline{\textsf{scanning cues}}\)`. If it has none, revise it before sending. Bold, colour, rainbow questions, links, headings and footer cues do not substitute for underlining the answer. Read the cues alone and check that they convey the main answer, conditions and uncertainty. Keep the content-based judgment below, with no fixed quota; preserve explicit exact-output exceptions. User-requested hardening — 2026-11-19.
@@ -66,7 +68,7 @@ Use only these meanings; do not invent, swap or combine markers, except the appr
 | Marker | Meaning |
 |---|---|
 | 🧠 | Skill use |
-| ⮑ | Direct answer to the user's question |
+| ⮑ | Direct answer to the user’s question or request, including a handed-off result |
 | ✅ / ❌ | Confirmed success/completion / actual failure |
 | 👀 | Starting to inspect, check or review |
 | 🐌 | Work starting or actively underway; not historical or completed work |
@@ -111,6 +113,10 @@ State test/Computer Use status explicitly: planned, starting, running, passed, f
 ## Question context and links
 
 ### Visible questions above answers; optional hover context
+
+**Check from the request forward.** For every distinct answer, point to the actual outgoing block containing all three parts in order: a descriptive `> **In response to:**` sentence, a bare `>` then the visible rainbow reminder generated from the original ask in that same quote, and the enlarged ⮑ beside the answer outside it. If the draft starts with “Implemented” or ✅, check for a missing block even when there is no arrow anywhere. A success marker, footer or task list cannot replace the original request. Check meaning against the source even when the checker passes.
+
+Only a genuine progress update or unsolicited notice with no answer to a user request can skip that block. A “delivery only” handoff carrying someone’s answer still needs it. Preserve explicit exact formats and phone formatting. When a handoff or correction has lost its quote, read and follow the [handoff regression checks](references/verification.md#original-intent-after-a-handoff) before sending the corrected reply.
 
 After merging duplicate presentations of the same request, give each distinct answer its own visible rainbow question immediately above an enlarged ⮑, including brief permission answers while work continues. Group related questions about one issue under one reminder and answer each part in short bullets. Before sending, merge adjacent sections that would repeat the same setup, such as how one job runs, waits and times out. Keep genuinely independent answers separate. Repetitions, read-back and dictated fragments are not extra questions. Supporting explanation needs no extra arrow. Before sending any ⮑, including one inside a progress update, require its descriptive context and rainbow question immediately above it in that same message. User-requested — 2026-10-27; replaces the small inline sub-answer exception.
 
