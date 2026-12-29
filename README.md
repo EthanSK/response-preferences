@@ -48,6 +48,10 @@ The response-preference skill itself is used silently. Other skill announcements
 
 Briefly explain terms, app-specific labels and product names that could be remotely hard to understand when they first appear, in the context sentence, answer or surrounding prose, outside any exact quotation. For example, a picker is the window for choosing a file, and GitHub Team is GitHub's paid plan for organisations. Keep the explanation short and preserve quoted source wording unchanged.
 
+## Expandable task list
+
+When requests pile up, [one checklist](references/tasks.md) follows the conversation. Expand the summary in a supported Codex final to see what changed. Progress links open the current list in the local viewer. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
+
 ## Chat titles
 
 The [chat title guide and helpers](references/chat-titles/guide.md) ship with the skill. A fresh Codex task can get a short title like `🎹 Studio | Keyboard shortcuts`. Related chats share an icon. Direct Voice children also share their call’s symbol. An action stays 🤖 through normal success, including a commit or a link. 🫵 means the user needs to read or act.

@@ -1,0 +1,43 @@
+<details id="reply-tasks">
+  <summary class="cursor-interaction"><strong>Tasks</strong> · <span class="tabular-nums">{{counts}}</span><span class="meter" aria-hidden="true"><span style="width:{{percent}}%"></span></span></summary>
+  <div class="text-small text-muted">Self-rated effort · {{at}} UTC</div>
+  {{items}}
+</details>
+<style>
+#reply-tasks {overflow-wrap:anywhere;color:var(--foreground);font-size:var(--font-size-base)}
+#reply-tasks summary {padding-block:.65em;min-height:44px;box-sizing:border-box;align-content:center}
+#reply-tasks summary::marker {color:var(--muted-foreground)}
+#reply-tasks > summary {padding-inline-end:4em}
+#reply-tasks .meter {display:inline-block;width:5em;height:.32em;vertical-align:middle;overflow:hidden;margin-inline-start:.9em;border-radius:1em;background:color-mix(in srgb,var(--foreground) 12%, transparent)}
+#reply-tasks .meter span {display:block;height:100%;background:var(--green)}
+@media(max-width:520px){#reply-tasks .meter{display:none}#reply-tasks > summary{padding-inline-end:0}}
+#reply-tasks article {padding-block:.8em;border-top:1px solid var(--border);margin-top:.3em}
+#reply-tasks header {display:flex;align-items:baseline;gap:.25em .8em;flex-wrap:wrap;justify-content:space-between}
+#reply-tasks strong {font-weight:500}
+#reply-tasks .state {color:color-mix(in srgb,var(--tone,var(--foreground)) 58%,var(--foreground));font-weight:500}
+#reply-tasks .effort {font-variant-numeric:tabular-nums;white-space:nowrap}
+#reply-tasks p {margin-block:.25em}
+#reply-tasks small {display:block;font-size:.76em;line-height:1.45;margin-top:.4em}
+#reply-tasks ol {margin:0;padding-inline-start:1.3em}
+#reply-tasks li {margin-bottom:.5em}
+</style>
+<script>
+{
+  const root = document.getElementById('reply-tasks')
+  const panels = [root, ...root.querySelectorAll('details')]
+  const restore = state => {
+    const keys = state?.privateContent?.expanded
+    if (Array.isArray(keys)) for (const panel of panels) panel.open = keys.includes(panel.id)
+  }
+  restore(window.openai?.widgetState)
+  window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState))
+  // Store disclosure choices only. The model never receives task evidence via widget state.
+  for (const panel of panels) panel.addEventListener('click', event => {
+    if (event.target.closest('summary')?.parentElement !== panel) return
+    setTimeout(() => {
+      const expanded = panels.filter(item => item.open).map(item => item.id)
+      window.openai?.setWidgetState?.({modelContent:null,privateContent:{expanded}})?.catch(() => {})
+    }, 0)
+  })
+}
+</script>
