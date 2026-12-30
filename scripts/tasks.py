@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""One private history per Codex conversation, with two derived views."""
+"""One private checklist per Codex conversation, linked from chat."""
 import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
 import fcntl
-import html
 import json
 import os
 from pathlib import Path
@@ -125,50 +124,23 @@ def markdown(groups):
     return '\n\n'.join(lines) + '\n'
 
 
-def fragment(groups, model_line='Model: unverified'):
-    # The answer can come from a different model than the last task certificate.
-    if not re.fullmatch(r'Model: [^\r\n]+', model_line) or not model_line[7:].strip():
+def reply_link(rows, url, model_line=None):
+    # The answer may come from a different model than the last task certificate.
+    if model_line is not None and (not re.fullmatch(r'Model: [^\r\n]+', model_line)
+                                   or not model_line[7:].strip()):
         raise ValueError('Supply the verified model line for this reply.')
-    # Keep one full-width summary. Earlier evidence stays behind each row,
-    # so a user checking every second or third message can see the changes.
-    items = []
-    for group in groups:
-        row = group[-1]
-        state, effort = label(row).split(' · ')
-        tone = {'done': 'green', 'blocked': 'orange', 'unverified': 'orange',
-                'pending': 'yellow', 'working': 'yellow'}.get(row['state'], 'foreground')
-        item = (f'<article><header><strong>{html.escape(row["title"])}</strong>'
-                f'<span class="text-small"><span class="state" style="--tone:var(--{tone})">{state}</span>'
-                f' · <span class="effort">{effort}</span></span></header>'
-                f'<p>{html.escape(row["note"])}</p>')
-        if stamp(row):
-            item += f'<small>{html.escape(stamp(row))}</small>'
-        if len(group) > 1:
-            changes = ''.join(f'<li>{html.escape(line)}</li>' for line in previous(group))
-            item += (f'<details id="history-{html.escape(row["id"])}" class="text-small">'
-                     f'<summary class="cursor-interaction">Earlier updates ({len(group)-1})</summary>'
-                     f'<ol>{changes}</ol></details>')
-        items.append(item + '</article>')
-    template = (ROOT / 'assets/tasks.html').read_text()
-    active = [g[-1] for g in groups if g[-1]['state'] not in ('cancelled', 'superseded')]
-    done = sum(row['state'] == 'done' for row in active)
-    percent = str(round(100 * done / max(1, len(active)), 2))
-    counts = summary([g[-1] for g in groups]).split(' · ', 1)[1].replace(' remaining',' left')
-    template = template.replace('{{percent}}', percent)
-    updated = max(g[-1]['at'] for g in groups)[:19].replace('T', ' ')
-    return (template.replace('{{counts}}', counts).replace('{{at}}', updated)
-            .replace('{{model}}', html.escape(model_line)).replace('{{items}}', ''.join(items)))
+    prefix = f'{model_line} · ' if model_line else ''
+    return f'{prefix}[{summary(rows)}]({url})'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update', action='store_true', help='Read a JSON array of changes on stdin')
-    parser.add_argument('--inline', type=Path, help='Write a new final reply fragment in the current visualization directory')
-    parser.add_argument('--model-line', help='Verified plain-text Model: line for this answer')
-    parser.add_argument('--link', action='store_true', help='Open the current projection in the local viewer')
+    parser.add_argument('--link', action='store_true', help='Print a verified Markdown link to the current list')
+    parser.add_argument('--model-line', help='Put the verified model, effort and speed before the link')
     args = parser.parse_args()
-    if bool(args.inline) != bool(args.model_line):
-        parser.error('Use --inline and --model-line together')
+    if args.model_line is not None and not args.link:
+        parser.error('Use --model-line with --link')
     thread = str(UUID(os.environ['CODEX_THREAD_ID']))
     home = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex'))
     folder = home / 'state' / 'response-tasks' / thread
@@ -192,25 +164,18 @@ def main():
         print(summary([g[-1] for g in groups]))
         for g in groups:
             print(g[-1]['id'], label(g[-1]), g[-1]['title'])
-        if args.inline:
-            target = args.inline
-            if target.parent.resolve().name != thread or not re.fullmatch(r'[a-z0-9-]+\.html', target.name):
-                raise ValueError('Use the current thread’s visualization folder and a lowercase HTML filename')
-            content = fragment(groups, args.model_line)
-            if len(content.encode()) >= 1_000_000:
-                raise ValueError('Use the local viewer for this large history')
-            with target.open('x', encoding='utf-8') as output:
-                output.write(content)
-            print(target)
         if args.link:
             import runpy
             from urllib.request import urlopen
             viewer = runpy.run_path(str(ROOT / 'scripts/live-viewer.py'))
             url = viewer['open_viewer'](view)
             with urlopen(url, timeout=4) as page, urlopen(url.replace('index.html', 'api/document'), timeout=4) as doc:
-                if page.status != 200 or json.load(doc)['source'] != view.read_text():
+                document = json.load(doc)
+                if (page.status != 200 or document['source'] != view.read_text()
+                        or Path(document['path']).resolve() != view.resolve()):
                     raise ValueError('Viewer content does not match the current list')
             print(url)
+            print(reply_link([g[-1] for g in groups], url, args.model_line))
 
 
 if __name__ == '__main__':

@@ -48,9 +48,9 @@ The response-preference skill itself is used silently. Other skill announcements
 
 Briefly explain terms, app-specific labels and product names that could be remotely hard to understand when they first appear, in the context sentence, answer or surrounding prose, outside any exact quotation. For example, a picker is the window for choosing a file, and GitHub Team is GitHub's paid plan for organisations. Keep the explanation short and preserve quoted source wording unchanged.
 
-## Expandable task list
+## Task list link
 
-When requests pile up, [one checklist](references/tasks.md) follows the conversation. Tasks sits beside the model, effort and speed when there’s room. Expand that row in a supported Codex final to see what changed. Progress links open the current list in the local viewer. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
+When requests pile up, [one checklist](references/tasks.md) follows the conversation. Click Tasks beside the model, effort and speed to open the latest list in the side browser. Progress updates use the same link. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
 
 ## Chat titles
 

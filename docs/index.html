@@ -48,36 +48,9 @@
 <p data-kind="answer"><button type="button" class="mk">⮑</button><span class="c-cyan"><u>Response Preferences makes replies easier to skim</u>.</span> <u>The important points are underlined</u>, and emojis help you spot answers, results and anything that needs you.</p>
 <ul><li><u>You can read just the underlined parts</u> for the main points, or the whole reply for more detail.</li><li><u>Short bullet points</u> keep separate points easy to scan; brief connected answers can still use prose.</li></ul>
 
-<p>When requests pile up, <u>one task list follows your changes</u>. Progress links open the latest list locally. Expand Tasks next to the model settings in supported Codex replies to check the evidence and each model’s own effort rating.</p>
+<p>When requests pile up, <u>one task list follows your changes</u>. Click Tasks beside the model settings to open the latest checklist in the side browser. The same link works in progress updates. The example below uses fictional tasks.</p>
 <p data-kind="info"><button type="button" class="mk">👉</button><u>Choose the amount of detail you want to read.</u></p>
-<!-- tasks-demo --><details id="reply-tasks">
-  <summary class="cursor-interaction"><span class="answer-model">Model: GPT-6.2 Sol · xhigh effort · Standard speed</span> <span class="task-count"><strong>Tasks</strong> · <span class="tabular-nums">1 of 2 done · 1 left</span><span class="meter" aria-hidden="true"><span style="width:50.0%"></span></span></span></summary>
-  <div class="text-small text-muted">Self-rated effort · 2026-01-01 12:00:00 UTC</div>
-  <article><header><strong>Export the report</strong><span class="text-small"><span class="state" style="--tone:var(--green)">Done</span> · <span class="effort">9 out of 10 effort</span></span></header><p>Checked all four pages in the PDF.</p><small>👍 ✅ I, GPT-6.2 Sol, hereby certify that I completed this task to the best of my abilities.</small></article><article><header><strong>Print one copy</strong><span class="text-small"><span class="state" style="--tone:var(--yellow)">Pending</span> · <span class="effort">2 out of 10 effort</span></span></header><p>Waiting for the printer to reconnect.</p></article>
-</details>
-<style>
-#reply-tasks {overflow-wrap:anywhere;color:var(--foreground);font-size:var(--font-size-base)}
-#reply-tasks summary {padding-block:.65em;min-height:44px;box-sizing:border-box;align-content:center}
-#reply-tasks summary::marker {color:var(--muted-foreground)}
-#reply-tasks > summary {display:flex;flex-wrap:wrap;align-items:baseline;gap:.25em 1em;cursor:pointer;font-weight:400}
-#reply-tasks > summary::-webkit-details-marker {display:none}
-#reply-tasks .answer-model {text-wrap:balance}
-#reply-tasks .task-count::before {content:"▸";display:inline-block;width:1em;color:var(--muted-foreground)}
-#reply-tasks[open] > summary .task-count::before {content:"▾"}
-#reply-tasks .meter {display:inline-block;width:5em;height:.32em;vertical-align:middle;overflow:hidden;margin-inline-start:.9em;border-radius:1em;background:color-mix(in srgb,var(--foreground) 12%, transparent)}
-#reply-tasks .meter span {display:block;height:100%;background:var(--green)}
-@media(max-width:760px){#reply-tasks .meter{display:none}}
-#reply-tasks article {padding-block:.8em;border-top:1px solid var(--border);margin-top:.3em}
-#reply-tasks header {display:flex;align-items:baseline;gap:.25em .8em;flex-wrap:wrap;justify-content:space-between}
-#reply-tasks strong {font-weight:500}
-#reply-tasks .state {color:color-mix(in srgb,var(--tone,var(--foreground)) 58%,var(--foreground));font-weight:500}
-#reply-tasks .effort {font-variant-numeric:tabular-nums;white-space:nowrap}
-#reply-tasks p {margin-block:.25em}
-#reply-tasks small {display:block;font-size:.76em;line-height:1.45;margin-top:.4em}
-#reply-tasks ol {margin:0;padding-inline-start:1.3em}
-#reply-tasks li {margin-bottom:.5em}
-</style>
-<!-- /tasks-demo -->
+<!-- tasks-demo --><p id="reply-tasks">Model: GPT-6.2 Sol · xhigh effort · Standard speed · <a href="./tasks.html" data-file="Tasks.md · Example">Tasks · 1 of 2 done · 1 remaining</a></p><!-- /tasks-demo -->
 </div>
 <p class="example-caption">A sample conversation about Response Preferences and Ethan’s setup. The scenarios adapt real chats; they are demonstrations, not live reports about your Mac. Keep scrolling: each reply has a different job.</p>
 <div class="example-group"><h3>Reading the Reply</h3><p>Colour, a recording caution and three follow-ups in one reply—then skim reading and settings.</p></div>

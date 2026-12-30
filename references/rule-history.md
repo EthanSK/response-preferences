@@ -97,6 +97,8 @@ Self-improved — 2026-10-25: include numerical result summaries in the bold-wor
 
 ## Reply coverage and scanning
 
+- 2026-12-30. Expanding a long Tasks list in chat disrupted the layout. The [task summary](tasks.md#end-every-message-while-tracking) now opens the current checklist in the side browser from both progress and final replies. Keep it beside the model settings.
+
 User correction — 2026-12-30. A chat title with 🫵 led to repeated “no action needed” messages while work was still underway. The [title reminder](chat-titles/guide.md#keep-outstanding-items-in-the-latest-reply) belongs only at the end of the final reply.
 
 - 2026-12-29. In the example reply, the model settings and Tasks took two rows even with room for both. The [task summary](tasks.md#end-every-message-while-tracking) now includes the answering model line.

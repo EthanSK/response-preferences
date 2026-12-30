@@ -44,8 +44,8 @@ page = recolour_questions(homepage.read_text(encoding='utf-8'))
 page = replace_once(page, r'(<pre [^>]*id="setup-prompt"[^>]*>)[^<]*(</pre>)', html.escape(prompt))
 page = replace_once(page, r'(<pre id="setup-activation">)[^<]*(</pre>)', html.escape(activation))
 page = replace_once(page, r'(<pre><code>)Use \$response-preferences [^<]*(</code></pre>)', html.escape(activation))
-# Render the public example with the same layout and controls as a reply.
-# Only synthetic data enters the site. Native details work without widget state.
+# Use the same count and Markdown as the private checklist, with synthetic data only.
+from tempfile import TemporaryDirectory
 import tasks
 example = tasks.update([], [
     ['export','done',9,'Checked all four pages in the PDF.','Export the report'],
@@ -53,8 +53,11 @@ example = tasks.update([], [
 ], 'example', 'GPT-6.2 Sol')
 for row in example:
     row['at'] = '2026-01-01T12:00:00Z'
-demo = tasks.fragment(tasks.history(example), 'Model: GPT-6.2 Sol · xhigh effort · Standard speed')
-page = replace_once(page, r'(<!-- tasks-demo -->)[\s\S]*?(<!-- /tasks-demo -->)', demo.split('<script>', 1)[0])
+groups = tasks.history(example)
+count = tasks.summary([group[-1] for group in groups])
+demo = ('<p id="reply-tasks">Model: GPT-6.2 Sol · xhigh effort · Standard speed · '
+        f'<a href="./tasks.html" data-file="Tasks.md · Example">{html.escape(count)}</a></p>')
+page = replace_once(page, r'(<!-- tasks-demo -->)[\s\S]*?(<!-- /tasks-demo -->)', demo)
 homepage.write_text(page, encoding='utf-8')
 readme = root/'README.md'
 manual = replace_once(readme.read_text(encoding='utf-8'), r'(```text\n)Use \$response-preferences [^\n]*(\n```)', activation)
@@ -79,3 +82,9 @@ for source,output,line in [('docs/example.md','docs/viewer.html',9),('docs/messa
     target=root/output
     if target.exists(): target.unlink()
     print(viewer.create_viewer(root/source,target,line,public=True))
+with TemporaryDirectory() as work:
+    source = Path(work) / 'Tasks.md'
+    source.write_text(tasks.markdown(groups), encoding='utf-8')
+    target = root / 'docs/tasks.html'
+    target.unlink(missing_ok=True)
+    print(viewer.create_viewer(source, target, public=True))

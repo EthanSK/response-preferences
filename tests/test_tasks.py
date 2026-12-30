@@ -13,7 +13,7 @@ class TaskTests(unittest.TestCase):
         events = []
         for state in tasks.STATES:
             tasks.update(events, [[state, state, 10, 'Checked the file', 'Export']], 'turn', 'Example')
-        view = tasks.fragment(tasks.history(events))
+        view = tasks.markdown(tasks.history(events))
         self.assertEqual(view.count('10 out of 10 effort'), len(tasks.STATES))
         self.assertEqual(view.count('👍 ✅'), 1)
         self.assertIn('1 of 7 done', view)
@@ -24,13 +24,12 @@ class TaskTests(unittest.TestCase):
         tasks.update(rows, [['one','partial',9,'Needs another pass','Latest']], 't2','Second')
         tasks.update(rows, [['one','partial',9,'Needs another pass','Latest']], 't2','Second')
         self.assertEqual(len(rows), 2)
-        for render in (tasks.fragment, tasks.markdown):
-            view = render(tasks.history(rows))
-            self.assertNotIn('👍', view)
-            for word in ('Original','Latest','First','Read back','Needs another pass'):
-                self.assertIn(word, view)
+        view = tasks.markdown(tasks.history(rows))
+        self.assertNotIn('👍', view)
+        for word in ('Original','Latest','First','Read back','Needs another pass'):
+            self.assertIn(word, view)
         tasks.update(rows, [['one','done',10,'Verified again']], 't2','Second')
-        self.assertIn('I, Second,', tasks.fragment(tasks.history(rows)))
+        self.assertIn('I, Second,', tasks.markdown(tasks.history(rows)))
 
     def test_invalid_rows(self):
         for state, score, note, model in [('done',10,'OK',None),('done',0,'OK','Model'),
@@ -41,17 +40,20 @@ class TaskTests(unittest.TestCase):
 
     def test_answer_line_is_separate_from_task_attribution(self):
         groups = tasks.history(tasks.update([], [['one','done',9,'Checked','Export']], 't1','Worker'))
-        view = tasks.fragment(groups, 'Model: <Other> · high effort · Fast speed')
-        self.assertIn('Model: &lt;Other&gt;', view)
-        self.assertIn('I, Worker,', view)
-        self.assertEqual(view.count('Model:'), 1)
-        for line in ('', 'Model: ', 'Model: Example\nsecond line'):
+        rows = [group[-1] for group in groups]
+        url = 'http://127.0.0.1:1234/index.html?doc=example'
+        link = f'[Tasks · 1 of 1 done]({url})'
+        self.assertEqual(tasks.reply_link(rows, url), link)
+        line = 'Model: Other · high effort · Fast speed'
+        self.assertEqual(tasks.reply_link(rows, url, line), f'{line} · {link}')
+        self.assertIn('I, Worker,', tasks.markdown(groups))
+        for invalid in ('', 'Model: ', 'Model: Example\nsecond line'):
             with self.assertRaises(ValueError):
-                tasks.fragment(groups, line)
+                tasks.reply_link(rows, url, invalid)
 
     def test_inert_display(self):
         rows = tasks.update([], [['one','open',0,'[x](file:///secret)','</details><script>bad()</script>']],None,None)
-        self.assertNotIn('<script>bad', tasks.fragment(tasks.history(rows)))
+        self.assertNotIn('<script>bad', tasks.markdown(tasks.history(rows)))
         self.assertNotIn('[x](', tasks.markdown(tasks.history(rows)))
 
     def test_missing_current_identity_never_uses_last_turn(self):
