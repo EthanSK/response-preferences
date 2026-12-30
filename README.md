@@ -56,7 +56,7 @@ When requests pile up, [one checklist](references/tasks.md) follows the conversa
 
 The [chat title guide and helpers](references/chat-titles/guide.md) ship with the skill. A fresh Codex task can get a short title like `🎹 Studio | Keyboard shortcuts`. Related chats share an icon. Direct Voice children also share their call’s symbol. An action stays 🤖 through normal success, including a commit or a link. 🫵 means the user needs to read or act.
 
-A 🫵 title has a matching 🫵 near the bottom of every reply, saying exactly what the user needs to read, decide or do. It gives enough context for someone returning after time away. If nothing needs them now, say so and identify who has the next step; do not invent a decision or leave a vague “incomplete” status.
+When a chat title includes 🫵, the [matching reminder](references/chat-titles/guide.md#keep-outstanding-items-in-the-latest-reply) appears only near the end of the final reply. It explains what you need to read, decide or do, even if you return later. Progress updates skip the reminder, including routine “no action needed” messages.
 
 Use the activation line below. A client needs Codex title tools to apply a name. The included helpers work offline with Python 3.9+ on macOS or Linux and a JavaScript runtime. No separate sidebar skill, speech service or background process is required. Recent emoji choices and Voice assignments stay in the local Codex state directory. The skill leaves existing titles and manual edits alone. For replies alone, add “Keep chat titles unchanged” to your instructions.
 

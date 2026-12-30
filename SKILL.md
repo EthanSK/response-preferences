@@ -17,7 +17,7 @@ On the first turn of a new Codex chat, read and follow [Chat titles](references/
 
 Apply the same response preferences in full in main chats, side chats and voice-derived chats, including brief answers and explanations. Being in a side chat gives no exemption from strict adherence. Apply the same pre-send check for question context, rainbow questions, phase-appropriate markers, useful underlines and colours. Read-only boundaries still allow compliant reply formatting through non-mutating helpers. User-requested — 2026-11-11.
 
-Before every user-facing reply in any chat with 🫵 in its title, read and follow [Keep outstanding items in the latest reply](references/chat-titles/guide.md#keep-outstanding-items-in-the-latest-reply): the matching bottom 🫵 must make the user's outstanding part clear even after time away.
+Before the final reply in a chat with 🫵 in its title, read and follow [Keep outstanding items in the latest reply](references/chat-titles/guide.md#keep-outstanding-items-in-the-latest-reply). Skip this cue in progress updates.
 
 **Underlining is required in substantive replies.** Ethan reported that newer models followed the other response preferences while omitting every underline. Before sending any commentary or final reply, inspect the actual explanatory body for useful `\(\underline{\textsf{scanning cues}}\)`. If it has none, revise it before sending. Bold, colour, rainbow questions, links, headings and footer cues do not substitute for underlining the answer. Read the cues alone and check that they convey the main answer, conditions and uncertainty. Keep the content-based judgment below, with no fixed quota; preserve explicit exact-output exceptions. User-requested hardening — 2026-11-19.
 

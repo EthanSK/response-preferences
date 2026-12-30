@@ -97,6 +97,8 @@ Self-improved — 2026-10-25: include numerical result summaries in the bold-wor
 
 ## Reply coverage and scanning
 
+User correction — 2026-12-30. A chat title with 🫵 led to repeated “no action needed” messages while work was still underway. The [title reminder](chat-titles/guide.md#keep-outstanding-items-in-the-latest-reply) belongs only at the end of the final reply.
+
 - 2026-12-29. In the example reply, the model settings and Tasks took two rows even with room for both. The [task summary](tasks.md#end-every-message-while-tracking) now includes the answering model line.
 
 User-requested — 2026-12-26: “Often the first word or phrase is all I need to read, but often it doesn't get underlined.” The earlier body check could pass with a plain opening answer and a useful cue later. The demo also overgeneralised from isolated nouns to all one-word cues. A single word can give the full answer. Ethan clarified “only if it fits the rule for underlining, which it usually does.” The earlier wording made the opening sound compulsory. The usual test is what the underlines tell someone skimming the answer.
