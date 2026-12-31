@@ -50,7 +50,7 @@ Briefly explain terms, app-specific labels and product names that could be remot
 
 ## Task list link
 
-When requests pile up, [one checklist](references/tasks.md) follows the conversation. Click Tasks beside the model, effort and speed to open the latest list in the side browser. Progress updates use the same link. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
+[Tasks](SKILL.md#task-list-link) is off by default. Ask to turn it on to track a growing request in [one checklist](references/tasks.md). Click Tasks beside the model, effort and speed to open the latest list in the side browser. Progress updates use the same link. Each task shows evidence and a self-rated effort score. Only verified tasks get the completing model’s stamp. Local history stays outside the repository.
 
 ## Chat titles
 

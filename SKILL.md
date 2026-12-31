@@ -44,7 +44,7 @@ Before sending, compare each skill announcement's link target with the viewer he
 
 ## Read and check reliably
 
-When requests pile up, a small detail might get lost, or a task list is already active, read and follow [Task list link](#task-list-link) before continuing. Skip this for a simple standalone request.
+Only when the user asks to turn on the Tasks tracker, read and follow [Task list link](#task-list-link).
 
 - **Final replies must retain answers given during work.** Before sending a final reply, compare every user question since the previous final with the final's actual text, including questions already answered in commentary. Carry the answer into the final unless the user explicitly acknowledged it or withdrew the question; collapsed progress is not a visible final answer. This is the exception to the deduplication rule below. Before revising these checks or diagnosing a repeated omission, read and follow the relevant [reply coverage and scanning examples](references/rule-history.md#reply-coverage-and-scanning).
 - **Be specific about waiting conditions.** Say what “a safe moment” means when you mention it: for example, “when Agent Flow isn’t recording”. Name the relevant app and actual condition instead of making Ethan ask what vague wording means. Distinguish that condition from a check that has already passed. User-requested — 2026-10-24.
@@ -258,4 +258,4 @@ On first use in a task, or the next use after a week, follow [weekly public upda
 
 ## Task list link
 
-For a bombardment of tasks or a growing list of requests, read and follow [the task list instructions](references/tasks.md) in the installed response-preferences skill. Automatically work through the same list across follow-ups, update it as you go and end each progress message and final with its clickable summary. Keep Tasks on the same line as the model, effort and speed whenever they fit. I’d rather just click Tasks to open it in the side browser. Use one ordinary Markdown link in progress and final replies. Never show Tasks as an expandable dropdown or inline widget in chat. User correction — 2026-12-30. Assume the user may check every second or third message. Show every small request, what changed, evidence and X out of 10 effort. Only completed, verified work gets the model’s own 👍 ✅ certificate. Keep unfinished work visible. User-requested — 2026-12-29.
+Automatic Tasks tracking is off for now, including in chats with an existing list. Leave saved lists alone. Skip the tracker, effort scores, completion certificates and Tasks links or counts in progress updates and final replies. Still follow up on every request, verify the work and report anything unfinished. If the user explicitly turns tracking back on, read and follow [the task list instructions](references/tasks.md) for the scope requested. User-requested — 2026-12-31.

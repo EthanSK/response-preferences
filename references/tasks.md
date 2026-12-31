@@ -1,6 +1,8 @@
 # Task list link
 
-User-requested — 2026-12-29. “If I give you a bombardment of tasks” or “it starts to get a bit much to handle”, start a simple to-do list automatically and work through it yourself. Assume the user may open it every second or third message to check nothing got mixed up or missed. Aim for 10 out of 10 good-faith effort on each item. Never award a 10 by default.
+Check [whether Tasks is enabled](../SKILL.md#task-list-link) first. Use this guide only when the user has explicitly enabled tracking. An existing list or a follow-up alone never starts it.
+
+When enabled, work through the list yourself. Assume the user may open it every second or third message to check nothing got mixed up or missed. Aim for 10 out of 10 good-faith effort on each item. Never award a 10 by default. User-requested — 2026-12-29.
 
 ## Keep one list
 
