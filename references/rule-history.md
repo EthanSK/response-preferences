@@ -150,3 +150,7 @@ Self-improved — 2026-11-09: a Fixed finding left its successful attempt/retry 
 Self-improved — 2026-12-05: a global testing-guidance answer incorrectly included Env (task `01a24399-cd04-7872-87ae-244624762559`).
 
 Self-improved — 2026-12-06: separate publication checkouts had left the daily-use skill on an earlier Git history after a licensing rollout.
+
+## Code review timing
+
+2027-01-01 — The user asked for “nice big blue text” as soon as production edits finish, showing the next activity so review can start before testing finishes. See [Phase and placement](../SKILL.md#phase-and-placement).
