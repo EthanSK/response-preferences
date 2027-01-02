@@ -73,9 +73,13 @@ The table below does not move the return arrow onto its own line:
 |---|---|
 | Sample copy | ✅ Finished |
 | Upload | 🫵 Waiting for your destination choice |
+
+\(\underline{\textsf{The copy is ready.}}\) Choose a destination before the upload can start.
 ```
 
 Use a separate section marker only when the purpose changes. Supporting blocks alone do not require a standalone return arrow.
+
+Test a reply with two comparison tables. Hide both tables. The first sentence after each should still explain its result, recommendation or uncertainty. “All three agree” fails unless it also says what they agreed on.
 
 ## Original intent after a handoff
 

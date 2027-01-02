@@ -44,6 +44,8 @@ Use **Open file** to read another Markdown or code file from disk. In browsers w
 | Edit | Change the source |
 | Split | Read and edit together |
 
+Choose **Split** to watch your edits appear in the preview.
+
 > Files stay in your browser. This viewer does not upload them.
 
 ## Keep symbols visible
@@ -71,5 +73,7 @@ This fictional status table uses words as well as colour. Long evidence and file
 | Main page | \(\textsf{\color{#67e8f9}Update}\) | Image swap |
 | Account access | \(\textsf{\color{#fb923c}Check}\) | Not verified |
 | Source file | \(\textsf{\color{#22c55e}Saved}\) | Confirmed |
+
+**The file is saved.** Check account access before uploading it.
 
 Read the status words alone: \(\underline{\textsf{Update}}\), \(\underline{\textsf{Check}}\), \(\underline{\textsf{Saved}}\). They keep the distinction clear without relying on colour.

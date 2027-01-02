@@ -136,6 +136,8 @@ A compact coloured table value is `\(\textsf{\color{#67e8f9}100\%}\)`. The colou
 
 The same glanceable table design applies to Markdown reports read in the custom viewer. Its existing bundled KaTeX renders colours and underlines in Preview; raw HTML is unnecessary. Keep the primary table compact, pair each colour with a clear word, and put detailed evidence or long asset names after the scan view. The [sample viewer document](docs/example.md#scan-important-details) includes a small coloured status table.
 
+Immediately after every table, explain the result in a sentence someone can understand without reading the rows. For example, “All three reviewers recommend keeping the current setup because changing it would add cost.”
+
 Selected final highlights use `\textsf{\color{#hex}...}` with red `#ef4444`, green `#22c55e`, orange `#fb923c`, or cyan `#67e8f9`. Skill names use upright serif magenta as a deliberate exception. Colours appear outside links because some Codex renderers expose raw LaTeX when it is used as a link label.
 
 Use cyan selectively for **useful explanations of what changed or how the resulting system behaves**, including the main explanation in an opening direct answer after ⮑ or 👉. For example, “Both Playlist types share one visual row” is cyan; “The clipping bug is fixed” is an explicit confirmed success statement and is green. A completion reply does not make every descriptive sentence green. Keep each highlight short and understandable on its own.
